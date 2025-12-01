@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographie : L'accès des étrangers à une autorisation de travail en France (V8)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --page-bg: #FFFFFF;
+            --sidebar-bg: #1f2937; /* Darker Gray */
+            --text-color: #374151;
+            --heading-color: #111827;
+            --accent-color-1: #3b82f6; /* Blue 500 */
+            --accent-color-2: #2563eb; /* Blue 600 */
+            --accent-color-red: #ef4444; /* Red 500 */
+            --accent-color-green: #22c55e; /* Green 500 */
+            --accent-color-purple: #8b5cf6; /* Violet 500 */
+            --accent-color-orange: #f97316; /* Orange 500 */
+            --accent-color-teal: #14b8a6; /* Teal 500 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-container { display: flex; }
+
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+            transition: width 0.3s;
+            z-index: 50;
+        }
+
+        .sidebar h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 2rem; text-align: center; border-bottom: 2px solid var(--accent-color-1); padding-bottom: 1rem; }
+        .sidebar ul { list-style: none; padding: 0; }
+        .sidebar li a { display: block; padding: 0.75rem 1rem; border-radius: 0.375rem; text-decoration: none; color: #d1d5db; transition: background-color 0.2s, color 0.2s; font-weight: 600; font-size: 0.95rem; }
+        .sidebar li a.sub-item { padding-left: 2rem; font-size: 0.85rem; font-weight: 400; }
+        .sidebar li a:hover, .sidebar li a.active { background-color: var(--accent-color-1); color: white; }
+
+        .content { margin-left: 300px; padding: 2rem; width: calc(100% - 300px); }
+
+        .page {
+            background-color: var(--page-bg);
+            width: 29.7cm;
+            min-height: 20.8cm;
+            height: auto;
+            margin: 0 auto 2rem auto;
+            padding: 2cm;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            position: relative;
+            display: none;
+            flex-direction: column;
+        }
+        .page.active-page { display: flex; }
+        
+        .page-content { flex-grow: 1; }
+        .page-footer { border-top: 1px solid #d1d5db; padding-top: 0.5rem; font-size: 0.75rem; color: #6b7280; margin-top: auto; }
+        .page-footer p { margin: 0.25rem 0; }
+        .page-number { position: absolute; bottom: 1cm; right: 2cm; font-size: 0.8rem; color: #9ca3af; }
+        .page-title { font-size: 2.5rem; font-weight: 700; color: var(--heading-color); text-align: center; margin-bottom: 1rem; }
+        .page-subtitle { font-size: 1.25rem; text-align: center; color: #4b5563; margin-bottom: 3rem; }
+        .section-title { font-size: 1.8rem; font-weight: 700; color: var(--heading-color); border-bottom: 3px solid var(--accent-color-1); padding-bottom: 0.5rem; margin-bottom: 2rem; }
+        
+        .card { background-color: #f9fafb; border-left-width: 5px; padding: 1.5rem; border-radius: 0.375rem; margin-bottom: 1rem; }
+        .card-blue { border-color: var(--accent-color-1); }
+        .card-green { border-color: var(--accent-color-green); }
+        .card-purple { border-color: var(--accent-color-purple); }
+        .card-orange { border-color: var(--accent-color-orange); }
+        .card-teal { border-color: var(--accent-color-teal); }
+        .card-red { border-color: var(--accent-color-red); }
+        
+        .schema-container { border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 8px; background-color: #f9fafb; }
+        
+        /* Timeline Styles Reforme */
+        .timeline-r { position: relative; padding: 10px 0; margin-left: 10px; border-left: 4px solid #e5e7eb; }
+        .timeline-step-r { position: relative; margin-bottom: 30px; padding-left: 25px; }
+        .timeline-marker-r { position: absolute; left: -14px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: white; border: 4px solid var(--accent-color-1); }
+        .critical-step .timeline-marker-r { border-color: var(--accent-color-orange); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2); }
+        .final-step .timeline-marker-r { border-color: var(--accent-color-green); }
+
+        /* Quiz Styles */
+        .quiz-container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+        .quiz-option { width: 100%; text-align: left; padding: 1rem; margin: 0.5rem 0; background-color: #f3f4f6; border: 2px solid #d1d5db; border-radius: 0.5rem; transition: all 0.2s; }
+        .quiz-option:hover { border-color: var(--accent-color-1); background-color: #dbeafe; }
+        .quiz-option.correct { background-color: #dcfce7; border-color: var(--accent-color-green); color: #15803d; }
+        .quiz-option.incorrect { background-color: #fee2e2; border-color: var(--accent-color-red); color: #b91c1c; }
+        .quiz-option:disabled { cursor: not-allowed; }
+        .feedback { margin-top: 1rem; padding: 1rem; border-radius: 0.5rem; width: 100%; }
+
+        /* Print styles */
+        @media print {
+            body { background-color: white; }
+            .sidebar, .main-container > header { display: none; }
+            .content { margin-left: 0; padding: 0; width: 100%; }
+            .page { width: 29.7cm; height: 21cm; min-height: 21cm; margin: 0; box-shadow: none; border: none; page-break-after: always; box-sizing: border-box; display: flex !important; }
+            .page:last-of-type { page-break-after: auto; }
+            .quiz-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <nav class="sidebar">
+        <h2>Sommaire</h2>
+        <ul>
+            <li><a href="#page1" class="active">Page de titre</a></li>
+            <li><a href="#page2">Introduction</a></li>
+            <li><a href="#page3">I. Cadre général</a>
+                <ul class="ml-4">
+                  <li><a href="#page3" class="sub-item">A. Le principe</a></li>
+                  <li><a href="#page4" class="sub-item">B. Les dispenses</a></li>
+                  <li><a href="#page5" class="sub-item">C. La procédure</a></li>
+                  <li><a href="#page6" class="sub-item">D. Les critères</a></li>
+                  <li><a href="#page7" class="sub-item">E. Sanctions</a></li>
+                </ul>
+            </li>
+            <li><a href="#page8">II. Protection internationale</a>
+                <ul class="ml-4">
+                  <li><a href="#page8" class="sub-item">A. Réfugiés & Apatrides</a></li>
+                  <li><a href="#page9" class="sub-item">B. Protection subsidiaire</a></li>
+                  <li><a href="#page10" class="sub-item">C. Protection temporaire</a></li>
+                </ul>
+            </li>
+            <li><a href="#page11">III. Demandeurs d'asile</a></li>
+            <li><a href="#page12">IV. Étudiants étrangers</a>
+                <ul class="ml-4">
+                  <li><a href="#page12" class="sub-item">A. Travail accessoire</a></li>
+                  <li><a href="#page13" class="sub-item">B. Changement de statut</a></li>
+                </ul>
+            </li>
+            <li><a href="#page14">V. Mineurs Non Accompagnés</a></li>
+            <li><a href="#page15">VI. Régimes spécifiques</a>
+                <ul class="ml-4">
+                    <li><a href="#page15" class="sub-item">A. Primauté des traités</a></li>
+                    <li><a href="#page16" class="sub-item">B. UE / EEE / Suisse</a></li>
+                    <li><a href="#page17" class="sub-item">C. Travailleurs détachés</a></li>
+                    <li><a href="#page18" class="sub-item">D. Accord Franco-Algérien</a></li>
+                    <li><a href="#page19" class="sub-item">E. Jeunes professionnels</a></li>
+                </ul>
+            </li>
+            <li><a href="#page20">VII. Conjoints de Français</a></li>
+            <li><a href="#page21">VIII. Recours et contentieux</a></li>
+            <li><a href="#page28">IX. Documents provisoires</a>
+                <ul class="ml-4">
+                    <li><a href="#page28" class="sub-item">A. ATDA, Récépissés et ADP</a></li>
+                    <li><a href="#page29" class="sub-item">B. Droit au travail</a></li>
+                    <li><a href="#page24" class="sub-item">C. Pratiques et jurisprudences</a></li>
+                </ul>
+            </li>
+            <!-- NOUVELLE SECTION X -->
+            <li><a href="#page31" class="text-orange-300">X. Réforme Intégration (2026)</a></li>
+            
+            <li><a href="#page25">Conclusion</a></li>
+            <li><a href="#page26">Glossaire</a></li>
+            <li><a href="#page27">Quiz</a></li>
+            <li><a href="#page30">Crédits</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+
+        <!-- Page 1: Title -->
+        <div id="page1" class="page active-page justify-center items-center">
+            <div class="text-center">
+                <h1 class="page-title leading-tight" style="font-size: 3.5rem;">L'accès des étrangers à une autorisation de travail en France</h1>
+                <p class="page-subtitle mt-4">Synthèse juridique corrigée et augmentée (V8)</p>
+                <div class="mt-20 p-4 border-t-2 border-b-2 border-gray-300 inline-block">
+                    <p class="text-lg text-gray-700">Document à jour au 1er décembre 2025</p>
+                    <p class="text-sm text-orange-600 font-bold mt-2"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Inclut la Réforme Intégration 2026</p>
+                </div>
+                <div class="mt-12 p-6 bg-blue-50 border-2 border-blue-200 rounded-lg">
+                    <p class="text-base text-gray-700 mb-4">💡 <strong>Je veux m'auto-évaluer avec les quiz avant de lire le document :</strong></p>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="startQuiz('easy')" class="px-6 py-3 bg-green-500 text-white font-bold rounded-lg shadow-md hover:bg-green-600 transition-transform transform hover:scale-105">
+                            <i class="fa-solid fa-graduation-cap mr-2"></i>Quiz facile
+                        </button>
+                        <button onclick="startQuiz('difficult')" class="px-6 py-3 bg-red-500 text-white font-bold rounded-lg shadow-md hover:bg-red-600 transition-transform transform hover:scale-105">
+                            <i class="fa-solid fa-brain mr-2"></i>Quiz difficile
+                        </button>
+                    </div>
+                </div>
+            </div>
+             <div class="page-footer">
+                <p><strong>Avertissement :</strong> La législation est susceptible d'évoluer. Ce document constitue une synthèse à un instant T et ne remplace pas une consultation juridique spécialisée.</p>
+                <p class="mt-2 text-xs">©2025 - DDETS de la Seine-Maritime - Tous droits réservés.<br>Création : Johann Isenburg avec I.A. (Gemini 2.5 et Claude Sonnet 4.5) sous sa supervision.<br>contact : johann.isenburg@seine-maritime.gouv.fr<br>Remerciements : à <em>Christine Rousselin</em> pour sa précieuse relecture.</p>
+            </div>
+            <div class="page-number">1</div>
+        </div>
+
+        <!-- Page 2: Introduction -->
+        <div id="page2" class="page">
+             <h2 class="section-title">Introduction : un droit à plusieurs visages</h2>
+             <div class="page-content grid grid-cols-2 gap-12 items-center">
+                <div class="text-lg leading-relaxed">
+                    <p>Le droit français encadre strictement l'accès au marché du travail pour les ressortissants de pays tiers. Le principe est posé à l'article <strong class="text-[var(--accent-color-red)]">L. 8251-1 du Code du travail</strong> : nul ne peut embaucher un étranger non muni d'une autorisation de travail.</p>
+                    <p class="mt-4">Cependant, ce principe cache une réalité complexe, où le droit au travail dépend de la situation personnelle, du parcours migratoire et de la nationalité. Cette infographie a pour but de clarifier ces différents régimes.</p>
+                </div>
+                <div class="schema-container">
+                    <h4 class="text-lg font-bold text-center mb-4">Les deux grandes voies d'accès au travail</h4>
+                    <div class="flex justify-around items-stretch gap-4">
+                        <div class="w-1/2 p-4 bg-red-50 border-2 border-dashed border-red-400 rounded-lg text-center flex flex-col justify-center">
+                            <p class="font-bold text-red-700">Le principe</p>
+                            <p class="mt-2 text-sm">Immigration pour motif de travail</p>
+                            <i class="fa-solid fa-arrow-down-long my-3 text-2xl text-red-400"></i>
+                            <p class="font-semibold">Autorisation de travail requise</p>
+                        </div>
+                        <div class="w-1/2 p-4 bg-green-50 border-2 border-solid border-green-400 rounded-lg text-center flex flex-col justify-center">
+                             <p class="font-bold text-green-700">L'exception</p>
+                             <p class="mt-2 text-sm">Droit au séjour (famille, protection...)</p>
+                            <i class="fa-solid fa-arrow-down-long my-3 text-2xl text-green-400"></i>
+                             <p class="font-semibold">Droit au travail attaché au titre</p>
+                        </div>
+                    </div>
+                </div>
+             </div>
+             <div class="page-footer">
+                <p><strong>Sources principales :</strong> Code du travail, CESEDA¹, Accords bilatéraux, Conventions internationales.</p>
+            </div>
+            <div class="page-number">2</div>
+        </div>
+        
+        <!-- Page 3: Cadre Général - Principe -->
+        <div id="page3" class="page">
+             <h2 class="section-title">I. Le cadre général de l'autorisation de travail</h2>
+             <h3 class="text-2xl font-semibold text-gray-700 mb-6">A. Le principe : l'autorisation préalable</h3>
+             <div class="page-content grid grid-cols-3 gap-8">
+                <div class="card card-blue col-span-2">
+                    <h4 class="text-xl font-bold mb-2">Une double obligation</h4>
+                    <p>La loi impose une interdiction fondamentale à l'employeur et une exigence à l'étranger pour accéder au territoire en tant que salarié.</p>
+                    <ul class="list-disc list-inside mt-4 space-y-2">
+                        <li><strong>Pour l'employeur :</strong> Interdiction d'embaucher un étranger sans titre l'autorisant à travailler (Art. L. 8251-1 C. du travail). La responsabilité pèse sur lui.</li>
+                        <li><strong>Pour l'étranger :</strong> Nécessité, pour entrer en France afin d'y exercer une activité salariée, d'être muni d'une autorisation de travail (Art. L. 5221-2 C. du travail).</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-blue-50 border border-blue-200 rounded-lg flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-5xl text-blue-600"></i>
+                    <p class="text-center font-semibold mt-4 text-blue-800">L'autorisation de travail est la clé d'entrée sur le marché du travail salarié pour la majorité des étrangers.</p>
+                </div>
+             </div>
+             <div class="page-footer">
+                 <p>La violation de ces principes constitue un délit lourdement sanctionné pour l'employeur.</p>
+             </div>
+             <div class="page-number">3</div>
+        </div>
+
+        <!-- Page 4: Cadre Général - Dispenses -->
+        <div id="page4" class="page">
+             <h2 class="section-title">I. Le cadre général de l'autorisation de travail</h2>
+             <h3 class="text-2xl font-semibold text-gray-700 mb-6">B. Les dispenses : le droit au travail attaché au séjour</h3>
+             <p class="mb-6">Pour certaines catégories (listées à l'Art. R. 5221-2 du C. du travail), le titre de séjour vaut autorisation de travail. Aucune démarche supplémentaire n'est requise.</p>
+             <div class="page-content grid grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg flex items-center gap-6 border border-blue-200">
+                    <i class="fa-solid fa-flag-checkered text-5xl text-blue-600 w-16 text-center"></i>
+                    <div><h4 class="text-lg font-bold">Ressortissants UE¹/EEE²/Suisse</h4><p class="text-sm">Ils bénéficient de la libre circulation et travaillent sans restriction.</p></div>
+                </div>
+                 <div class="bg-green-50 p-6 rounded-lg flex items-center gap-6 border border-green-200">
+                    <i class="fa-solid fa-id-card text-5xl text-green-600 w-16 text-center"></i>
+                    <div><h4 class="text-lg font-bold">Titulaires de la carte de résident</h4><p class="text-sm">Ce titre de longue durée (10 ans ou permanent) confère un droit au travail inconditionnel.</p></div>
+                </div>
+                 <div class="bg-purple-50 p-6 rounded-lg flex items-center gap-6 border border-purple-200">
+                    <i class="fa-solid fa-heart text-5xl text-purple-600 w-16 text-center"></i>
+                    <div><h4 class="text-lg font-bold">Titulaires du titre "Vie privée et familiale"</h4><p class="text-sm">Concerne notamment les conjoints de Français, parents d'enfants français, etc. qui se voient délivrer de plein droit ce titre.</p></div>
+                </div>
+                 <div class="bg-orange-50 p-6 rounded-lg flex items-center gap-6 border border-orange-200">
+                    <i class="fa-solid fa-brain text-5xl text-orange-600 w-16 text-center"></i>
+                    <div><h4 class="text-lg font-bold">Titulaires d'un "Passeport talent"</h4><p class="text-sm">Ce titre est destiné aux travailleurs hautement qualifiés. Par exemple, le "salarié qualifié" doit justifier d'un diplôme de Master et d'un salaire brut annuel ≥ 42 406 € (en 2025).</p></div>
+                </div>
+             </div>
+             <div class="page-footer">
+                <p><sup>1</sup> UE : Union Européenne. <sup>2</sup> EEE : Espace Économique Européen.
+                <br>L'analyse politique distingue souvent une immigration "de droit" (liens familiaux, protection) d'une immigration de travail, parfois qualifiée de "choisie".</p>
+             </div>
+             <div class="page-number">4</div>
+        </div>
+
+        <!-- Page 5: Cadre Général - Procédure -->
+        <div id="page5" class="page">
+            <h2 class="section-title">I. Le cadre général de l'autorisation de travail</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">C. La procédure : une instruction à deux volets</h3>
+            <p>La demande est initiée par l'employeur sur le portail ANEF¹ et est instruite par deux services de l'État aux rôles distincts.</p>
+            <div class="page-content flex flex-col items-center justify-center">
+                <div class="schema-container w-full">
+                    <h4 class="text-xl font-bold text-center mb-6">Circuit de la demande d'autorisation de travail</h4>
+                    <div class="flex items-start justify-center space-x-4">
+                        <div class="text-center w-1/4">
+                            <div class="p-3 bg-gray-200 rounded-full inline-block mb-2"><i class="fa-solid fa-building text-2xl text-gray-600"></i></div>
+                            <p class="font-bold">1. Dépôt ANEF</p>
+                            <p class="text-sm">L'employeur soumet le dossier complet.</p>
+                        </div>
+                        <div class="mt-8 text-4xl text-gray-400">→</div>
+                        <div class="w-1/2 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                            <p class="font-bold text-blue-800 text-center">2. Instruction</p>
+                            <div class="flex mt-2">
+                                <div class="w-1/2 pr-2 border-r">
+                                    <p class="font-semibold">Avis de la DREETS²</p>
+                                    <p class="text-sm">Examine le volet "emploi" : situation de l'emploi, adéquation du profil, conditions de travail.</p>
+                                </div>
+                                <div class="w-1/2 pl-2">
+                                    <p class="font-semibold">Examen par la Préfecture</p>
+                                    <p class="text-sm">Examine le volet "administratif" : régularité du séjour, ordre public, etc.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-8 text-4xl text-gray-400">→</div>
+                        <div class="text-center w-1/4">
+                            <div class="p-3 bg-green-200 rounded-full inline-block mb-2"><i class="fa-solid fa-stamp text-2xl text-green-700"></i></div>
+                            <p class="font-bold">3. Décision</p>
+                            <p class="text-sm">Le Préfet prend la décision finale (autorisation ou refus) sur la base des deux examens.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><sup>1</sup> ANEF : Administration Numérique pour les Étrangers en France. <sup>2</sup> DREETS : Direction Régionale de l'Économie, de l'Emploi, du Travail et des Solidarités.</p>
+            </div>
+            <div class="page-number">5</div>
+        </div>
+
+        <!-- Page 6: Cadre Général - Critères -->
+        <div id="page6" class="page">
+            <h2 class="section-title">I. Le cadre général de l'autorisation de travail</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">D. Les critères d'examen : la situation de l'emploi</h3>
+             <div class="page-content grid grid-cols-2 gap-12 items-center">
+                <div class="schema-container">
+                    <h4 class="text-lg font-bold text-center mb-4">Le critère principal (Art. R. 5221-20 C. du travail)</h4>
+                    <p class="text-center text-3xl mb-4">❓</p>
+                    <p class="text-center font-semibold text-lg">Existe-t-il des candidats disponibles sur le marché du travail national pour ce poste ?</p>
+                    <div class="flex justify-around mt-6">
+                        <div class="text-center">
+                            <p class="text-red-600 font-bold text-xl">OUI</p>
+                            <p class="text-sm">→ Refus possible</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-green-600 font-bold text-xl">NON</p>
+                            <p class="text-sm">→ Examen des autres critères</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                     <h4 class="text-xl font-bold mb-4 text-[var(--accent-color-green)]">L'exception : les "métiers en tension"</h4>
+                     <p>Si l'emploi figure sur la liste officielle (Arrêté du 1er avril 2021), <strong class="text-green-700">la situation de l'emploi n'est pas opposable</strong>.</p>
+                     <p class="text-sm mt-2 font-semibold">Exemples (variables selon les régions) :</p>
+                     <ul class="list-disc list-inside mt-2 space-y-1 text-sm">
+                        <li>Ingénieurs en informatique</li>
+                        <li>Aides-soignants</li>
+                        <li>Couvreurs, Charpentiers</li>
+                        <li>Conducteurs routiers</li>
+                     </ul>
+                </div>
+            </div>
+            <div class="page-footer">
+                 <p>La liste des métiers en tension est révisée périodiquement pour s'adapter aux besoins de l'économie.</p>
+            </div>
+            <div class="page-number">6</div>
+        </div>
+
+        <!-- Page 7: Cadre Général - Sanctions -->
+        <div id="page7" class="page">
+            <h2 class="section-title">I. Le cadre général de l'autorisation de travail</h2>
+            <h3 class="text-2xl font-semibold text-[var(--accent-color-red)] mb-6">E. Sanctions pour l'employeur : un risque majeur</h3>
+            <p>L'emploi d'un étranger sans autorisation de travail est un délit lourdement sanctionné, assimilé à du travail dissimulé.</p>
+            <div class="page-content grid grid-cols-2 gap-8 mt-8">
+                <div class="text-center p-6 border-2 border-red-500 rounded-lg bg-red-50">
+                    <h4 class="text-2xl font-bold text-red-700">Sanctions Pénales</h4>
+                    <p class="text-lg mt-2">(Art. L. 8256-2 C. du travail)</p>
+                    <p class="text-5xl font-bold my-4">5 ans</p>
+                    <p class="text-xl">d'emprisonnement</p>
+                    <p class="text-3xl my-2">&</p>
+                    <p class="text-5xl font-bold">15 000 €</p>
+                    <p class="text-xl">d'amende <span class="font-normal text-sm">(par salarié)</span></p>
+                </div>
+                <div class="text-center p-6 border-2 border-orange-500 rounded-lg bg-orange-50">
+                    <h4 class="text-2xl font-bold text-orange-700">Sanctions Administratives</h4>
+                    <p class="text-lg mt-2">Peines complémentaires</p>
+                    <ul class="text-left list-disc list-inside mt-6 space-y-3">
+                        <li>Remboursement des aides publiques</li>
+                        <li>Fermeture temporaire de l'établissement</li>
+                        <li>Exclusion des marchés publics</li>
+                        <li>Publication du jugement</li>
+                    </ul>
+                </div>
+            </div>
+             <div class="page-footer">
+                <p>Ces sanctions visent à faire de l'employeur le principal garant du respect de la législation sur le travail des étrangers.</p>
+             </div>
+             <div class="page-number">7</div>
+        </div>
+
+        <!-- Page 8: Protection internationale - Réfugiés & Apatrides -->
+        <div id="page8" class="page">
+            <h2 class="section-title text-[var(--accent-color-green)] border-[var(--accent-color-green)]">II. Le droit au travail des personnes protégées</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">A. Réfugiés & Apatrides : un accès direct et inconditionnel</h3>
+            <p>En vertu des conventions internationales, le travail est un droit fondamental pour les personnes sous protection.</p>
+             <div class="page-content grid grid-cols-2 gap-12 items-center">
+                <div class="p-6 bg-green-50 border-2 border-green-500 rounded-lg">
+                    <h4 class="text-xl font-bold text-green-800 mb-4">Fondements Juridiques</h4>
+                    <p class="mb-2"><strong>Convention de Genève de 1951 (Réfugiés)</strong> et <strong>Convention de New York de 1954 (Apatrides)</strong> : Obligation d'accorder le traitement le plus favorable for l'accès à l'emploi salarié.</p>
+                    <p><strong>Droit français (CESEDA) :</strong> Le statut de réfugié ou d'apatride, reconnu par l'OFPRA¹ ou la CNDA², ouvre droit à une <strong>carte de résident de 10 ans</strong>.</p>
+                </div>
+                 <div class="text-center">
+                    <div class="p-8 bg-blue-100 border-4 border-blue-500 rounded-full inline-block shadow-lg">
+                        <p class="text-blue-800 text-xl font-bold">La carte de résident</p>
+                        <p class="text-3xl font-bold my-2 text-blue-900">VAUT</p>
+                        <p class="text-blue-800 text-xl font-bold">Autorisation de Travail</p>
+                    </div>
+                     <p class="mt-6 font-semibold text-lg">La situation de l'emploi n'est JAMAIS opposable.</p>
+                 </div>
+            </div>
+            <div class="page-footer">
+                <p><sup>1</sup> OFPRA : Office Français de Protection des Réfugiés et Apatrides. <sup>2</sup> CNDA : Cour Nationale du Droit d'Asile.</p>
+            </div>
+            <div class="page-number">8</div>
+        </div>
+        
+        <!-- Page 9: Protection internationale - Subsidiaire -->
+        <div id="page9" class="page">
+            <h2 class="section-title text-[var(--accent-color-green)] border-[var(--accent-color-green)]">II. Le droit au travail des personnes protégées</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">B. Les bénéficiaires de la protection subsidiaire</h3>
+            <p>Leurs droits sont alignés sur ceux des réfugiés pour favoriser l'intégration.</p>
+            <div class="page-content flex flex-col items-center justify-center">
+                <div class="grid grid-cols-2 gap-8 w-full">
+                     <div class="card card-green">
+                        <h4 class="text-xl font-bold mb-2">Qui sont-ils ?</h4>
+                        <p>Personnes exposées à des menaces graves (peine de mort, torture, violence généralisée) sans remplir les critères du statut de réfugié.</p>
+                    </div>
+                    <div class="card card-green">
+                        <h4 class="text-xl font-bold mb-2">Quel titre de séjour ?</h4>
+                        <p>Une <strong>carte de séjour pluriannuelle</strong> (jusqu'à 4 ans), qui vaut de plein droit autorisation de travail (Art. L. 424-9 CESEDA).</p>
+                    </div>
+                </div>
+                <div class="mt-12 text-center p-6 bg-yellow-50 border border-yellow-300 rounded-lg">
+                    <h4 class="text-xl font-bold text-yellow-800">Extension à la famille</h4>
+                    <p class="mt-2">Le conjoint et les enfants qui rejoignent une personne protégée en France obtiennent un titre de séjour qui <strong class="underline">vaut également autorisation de travail</strong>.</p>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p>Le législateur reconnaît que l'intégration passe par l'autonomie financière de l'ensemble du foyer.</p>
+            </div>
+            <div class="page-number">9</div>
+        </div>
+
+        <!-- Page 10: Protection internationale - Temporaire -->
+        <div id="page10" class="page">
+            <h2 class="section-title text-[var(--accent-color-green)] border-[var(--accent-color-green)]">II. Le droit au travail des personnes protégées</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">C. La protection temporaire : un dispositif exceptionnel</h3>
+            <p>Activé en cas d'afflux massif de personnes déplacées, ce statut offre une protection immédiate et complète.</p>
+            <div class="page-content flex items-center justify-center">
+                <div class="schema-container w-full max-w-4xl text-center">
+                    <h4 class="text-xl font-bold mb-4">Exemple : la crise en Ukraine</h4>
+                    <p class="mb-2"><strong>Base juridique :</strong> Directive européenne 2001/55/CE, transposée en droit français.</p>
+                    <div class="my-6">
+                        <p class="text-2xl">Personnes déplacées</p>
+                        <p class="text-4xl my-2">↓</p>
+                        <p class="font-semibold text-lg bg-blue-100 p-3 rounded-lg inline-block">Obtention d'une <strong>Autorisation Provisoire de Séjour (APS)</strong></p>
+                         <p class="text-4xl my-2">↓</p>
+                        <p class="text-2xl font-bold text-green-700">Droit de travailler dès la délivrance du document</p>
+                    </div>
+                    <p>Cette autorisation de travail est une composante directe de l'APS. Elle est immédiate pour permettre aux personnes déplacées de subvenir rapidement à leurs besoins.</p>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><strong>UE :</strong> Union Européenne. <strong>APS :</strong> Autorisation Provisoire de Séjour.</p>
+            </div>
+            <div class="page-number">10</div>
+        </div>
+        
+        <!-- Page 11: Demandeurs d'asile -->
+        <div id="page11" class="page">
+            <h2 class="section-title">III. L'accès au marché du travail des demandeurs d'asile</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">A. Principe d'interdiction et dérogation conditionnelle</h3>
+            <p>Le régime est conçu pour être une exception, afin de distinguer la procédure d'asile de la migration économique.</p>
+            <div class="page-content grid grid-cols-2 gap-12">
+                 <div class="text-center p-6 border-4 border-dashed border-red-400 rounded-lg">
+                    <h4 class="text-2xl font-bold text-red-700">Principe : Interdiction</h4>
+                    <p class="mt-4 text-lg">Un demandeur d'asile n'a <strong class="underline">PAS le droit de travailler</strong> pendant les 6 premiers mois suivant l'enregistrement de sa demande.</p>
+                 </div>
+                 <div class="text-center p-6 bg-green-50 border-2 border-green-500 rounded-lg">
+                    <h4 class="text-2xl font-bold text-green-800">Dérogation après 6 mois</h4>
+                     <p class="mt-4 text-lg">Si l'OFPRA n'a pas statué dans ce délai (sans que le retard soit imputable au demandeur), l'accès au travail <strong>peut être autorisé</strong> (Art. L. 554-1 du CESEDA).</p>
+                     <p class="mt-4 font-semibold">Important : La situation de l'emploi est opposable.</p>
+                 </div>
+            </div>
+             <div class="page-footer">
+                <p><strong>OFPRA :</strong> Office Français de Protection des Réfugiés et Apatrides.
+                <br>Une décision du Conseil d'État (24/02/2022, n°450285) a élargi l'accès à cette dérogation aux personnes en procédure "Dublin", en conformité avec le droit européen.</p>
+            </div>
+            <div class="page-number">11</div>
+        </div>
+
+        <!-- Page 12: Étudiants -->
+        <div id="page12" class="page">
+            <h2 class="section-title text-[var(--accent-color-orange)] border-[var(--accent-color-orange)]">IV. Le régime spécifique des étudiants étrangers</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">A. Le travail durant les études : un droit limité</h3>
+            <p>Le travail est autorisé à titre accessoire pour compléter les ressources, sans compromettre les études.</p>
+             <div class="page-content grid grid-cols-2 gap-12 items-center">
+                 <div>
+                    <h4 class="text-xl font-bold mb-4">La règle des 60%</h4>
+                    <p>Tout étudiant étranger (avec un VLS-TS¹ "étudiant" ou une carte de séjour) a le droit de travailler.</p>
+                     <div class="my-6 text-center">
+                        <p class="text-6xl font-bold text-orange-600">964 heures</p>
+                        <p class="text-2xl text-gray-600">par an maximum</p>
+                        <p class="mt-2 text-sm">(soit 60% de la durée légale du travail)</p>
+                     </div>
+                     <p>Dans cette limite, l'étudiant est dispensé d'autorisation de travail. L'employeur doit effectuer une Déclaration Préalable à l'Embauche (DPAE) comme pour tout salarié.</p>
+                 </div>
+                 <div class="flex items-center justify-center">
+                     <canvas id="studentWorkChart"></canvas>
+                 </div>
+             </div>
+             <div class="page-footer">
+                 <p><sup>1</sup> VLS-TS : Visa de Long Séjour valant Titre de Séjour. Un stage conventionné n'est pas décompté de ce quota.</p>
+             </div>
+             <div class="page-number">12</div>
+        </div>
+
+        <!-- Page 13: Étudiants - Changement de statut -->
+        <div id="page13" class="page">
+            <h2 class="section-title text-[var(--accent-color-orange)] border-[var(--accent-color-orange)]">IV. Le régime spécifique des étudiants étrangers</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">B. Après les études : le changement de statut vers "salarié"</h3>
+            <p>Le système facilite le passage à la vie active pour les diplômés, surtout les plus qualifiés.</p>
+            <div class="page-content grid grid-cols-2 gap-8">
+                <div class="p-4 border-2 border-green-400 rounded-lg bg-green-50">
+                    <h4 class="text-lg font-bold text-center text-green-800">Cas favorisé : Diplômé Master ou Licence Pro</h4>
+                    <p class="text-center font-semibold mt-4">La situation de l'emploi n'est PAS opposable si :</p>
+                    <ul class="list-disc list-inside mt-4 space-y-2">
+                        <li>L'emploi est en lien avec la formation.</li>
+                        <li>Le salaire est ≥ 1,5 fois le SMIC¹ (soit env. 2 788 € bruts/mois en oct. 2025).</li>
+                    </ul>
+                </div>
+                 <div class="p-4 border-2 border-gray-400 rounded-lg bg-gray-50">
+                    <h4 class="text-lg font-bold text-center text-gray-800">Cas général : Autres diplômes</h4>
+                     <p class="text-center font-semibold mt-4">La situation de l'emploi EST opposable.</p>
+                     <p class="mt-4 text-center">L'autorisation ne sera accordée que si le poste est en tension ou si l'absence de candidats est prouvée.</p>
+                 </div>
+            </div>
+            <div class="card card-blue mt-8 w-full">
+                <p class="font-semibold">Alternative : La carte "Recherche d'emploi ou création d'entreprise", valable 1 an pour les diplômés de Master, permet de chercher un emploi et de travailler sans restriction durant cette période.</p>
+            </div>
+            <div class="page-footer">
+                 <p><sup>1</sup> SMIC : Salaire Minimum Interprofessionnel de Croissance. Valeur au 1er janvier 2025 : 11,87 €/heure.</p>
+            </div>
+            <div class="page-number">13</div>
+        </div>
+        
+        <!-- Page 14: Mineurs -->
+        <div id="page14" class="page">
+            <h2 class="section-title">V. La situation particulière des Mineurs Non Accompagnés (MNA)</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">Un droit à l'insertion par le travail</h3>
+            <p>Pour les jeunes isolés pris en charge par l'État, le travail est un outil de protection et d'autonomisation.</p>
+            <div class="page-content flex items-center justify-center">
+                 <div class="schema-container w-full max-w-4xl text-center">
+                    <h4 class="text-xl font-bold mb-4">Un parcours sécurisé</h4>
+                    <p class="mb-2"><strong>Statut :</strong> Jeune confié à l'Aide Sociale à l'Enfance (ASE) avant ses 16 ans.</p>
+                    <div class="my-6">
+                        <p class="text-2xl">MNA¹ pris en charge par l'ASE²</p>
+                        <p class="text-4xl my-2">↓</p>
+                        <p class="font-semibold text-lg bg-blue-100 p-3 rounded-lg inline-block">Présentation d'un contrat d'apprentissage ou de professionnalisation</p>
+                         <p class="text-4xl my-2">↓</p>
+                        <p class="text-2xl font-bold text-green-700">Autorisation de travail ACCORDÉE DE DROIT</p>
+                        <p class="text-sm">(Art. L. 5221-5 C. du travail)</p>
+                    </div>
+                    <p>L'État, exerçant une responsabilité de protection, a l'obligation de faciliter l'insertion de ces jeunes.</p>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><sup>1</sup> MNA : Mineur Non Accompagné. <sup>2</sup> ASE : Aide Sociale à l'Enfance.</p>
+            </div>
+            <div class="page-number">14</div>
+        </div>
+        
+        <!-- Page 15: Régimes spécifiques - Traités -->
+        <div id="page15" class="page">
+            <h2 class="section-title">VI. Les régimes spécifiques liés à la nationalité</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">A. La primauté des traités et accords internationaux</h3>
+            <p>La nationalité est un critère juridique fondamental qui peut modifier entièrement le droit au travail.</p>
+            <div class="page-content flex flex-col items-center justify-center">
+                <div class="text-center p-8 border-4 border-gray-700 rounded-lg bg-gray-100 w-3/4">
+                    <h4 class="text-2xl font-bold text-gray-800">Hiérarchie des normes</h4>
+                     <p class="text-6xl my-4">Constitution (Art. 55)</p>
+                     <p class="text-3xl">▲</p>
+                     <p class="font-semibold text-xl bg-yellow-200 p-3 rounded-lg inline-block">Traités & Accords Internationaux</p>
+                     <p class="text-3xl">▲</p>
+                     <p class="text-xl">Lois nationales (Code du travail, CESEDA)</p>
+                </div>
+                <p class="mt-8 text-center text-lg w-3/4">
+                    <strong>Conséquence :</strong> Le droit commun français ne s'applique que <strong class="underline">sous réserve</strong> des stipulations d'une convention internationale.</p>
+            </div>
+            <div class="page-footer">
+                <p>Ce principe explique l'existence de régimes très différents pour les ressortissants de l'UE, d'Algérie ou d'autres pays ayant des accords avec la France.</p>
+            </div>
+            <div class="page-number">15</div>
+        </div>
+
+        <!-- Page 16: Régimes spécifiques - UE/EEE/Suisse -->
+        <div id="page16" class="page">
+            <h2 class="section-title">VI. Les régimes spécifiques liés à la nationalité</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">B. Le régime de libre circulation : UE / EEE / Suisse</h3>
+            <p>Le principe de libre circulation des travailleurs est un pilier fondamental de la construction européenne.</p>
+            <div class="page-content grid grid-cols-2 gap-12 items-center">
+                <div class="p-6 bg-blue-50 border-2 border-blue-500 rounded-lg h-full flex flex-col justify-center">
+                    <h4 class="text-xl font-bold text-blue-800 mb-4 text-center">Le Droit le plus complet</h4>
+                     <ul class="space-y-4">
+                        <li class="flex items-start"><span class="text-blue-600 font-bold mr-3 text-xl">✓</span><div><strong>Aucune autorisation de travail</strong> n'est nécessaire.</div></li>
+                        <li class="flex items-start"><span class="text-blue-600 font-bold mr-3 text-xl">✓</span><div><strong>Égalité de traitement</strong> avec les ressortissants français pour les conditions d'emploi et de travail.</div></li>
+                        <li class="flex items-start"><span class="text-blue-600 font-bold mr-3 text-xl">✓</span><div>Le droit s'étend aux <strong>membres de la famille</strong> (y compris non-européens) qui les rejoignent.</div></li>
+                    </ul>
+                </div>
+                <div class="text-center p-8 bg-gray-100 rounded-lg">
+                    <i class="fa-solid fa-earth-europe text-9xl text-blue-600"></i>
+                    <p class="mt-4 font-semibold text-gray-700">L'espace de libre circulation inclut les pays de l'Union Européenne, l'Islande, le Liechtenstein, la Norvège (EEE) et la Suisse.</p>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><strong>UE :</strong> Union Européenne. <strong>EEE :</strong> Espace Économique Européen (UE + Islande, Liechtenstein, Norvège).</p>
+            </div>
+            <div class="page-number">16</div>
+        </div>
+
+        <!-- Page 17: Travailleurs détachés -->
+        <div id="page17" class="page">
+            <h2 class="section-title">VI. Les régimes spécifiques liés à la nationalité</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">C. Le cas des travailleurs détachés</h3>
+            <p>Il s'agit d'un régime distinct de la libre circulation, encadré par des directives européennes.</p>
+            <div class="page-content grid grid-cols-2 gap-8">
+                 <div class="card card-teal">
+                    <h4 class="text-lg font-bold mb-2">Définition</h4>
+                    <p>Un travailleur est "détaché" lorsqu'il est envoyé par son employeur (établi dans l'UE/EEE/Suisse) pour effectuer une mission temporaire en France, tout en restant sous contrat avec son employeur d'origine.</p>
+                </div>
+                 <div class="card card-teal">
+                    <h4 class="text-lg font-bold mb-2">Régime juridique</h4>
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-sm">
+                        <li><strong>Pas d'autorisation de travail</strong> requise.</li>
+                        <li><strong>Déclaration de détachement</strong> obligatoire avant la mission (portail SIPSI).</li>
+                        <li>Application du "noyau dur" du droit du travail français (salaire minimum, temps de travail, sécurité...).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 schema-container">
+                 <h4 class="text-lg font-bold text-center mb-4">Schéma du détachement</h4>
+                 <div class="flex items-center justify-around text-center">
+                    <div><i class="fa-solid fa-building-user text-4xl"></i><p>Employeur (Pays UE)</p></div>
+                    <div class="text-teal-500 text-2xl font-bold">↘</div>
+                    <div class="w-1/3"><p class="font-semibold border-b-2 border-teal-500">Contrat de travail initial</p></div>
+                    <div class="text-teal-500 text-2xl font-bold">↙</div>
+                    <div><i class="fa-solid fa-user-gear text-4xl"></i><p>Salarié détaché</p></div>
+                    <div class="text-teal-500 text-2xl font-bold">↓ <span class="text-sm block">Mission temporaire</span></div>
+                    <div><i class="fa-solid fa-building-flag text-4xl text-blue-800"></i><p>Entreprise cliente (France)</p></div>
+                 </div>
+            </div>
+            <div class="page-footer">
+                <p>Ce régime vise à concilier la libre prestation de services au sein de l'UE et la protection des droits des travailleurs.</p>
+            </div>
+            <div class="page-number">17</div>
+        </div>
+        
+        <!-- Page 18: Régimes spécifiques - Algérie -->
+        <div id="page18" class="page">
+            <h2 class="section-title">VI. Les régimes spécifiques liés à la nationalité</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">D. Le régime dérogatoire de l'accord franco-algérien</h3>
+            <p>Cet accord historique constitue un régime juridique complet et exclusif pour les ressortissants algériens.</p>
+            <div class="page-content flex items-center justify-center">
+                <div class="card card-blue w-full max-w-4xl">
+                    <h4 class="text-2xl font-bold mb-4 text-center">Accord du 27 décembre 1968</h4>
+                    <p class="text-center mb-6">Cet accord prime sur le droit commun (CESEDA). Il régit la circulation, le séjour et le travail.</p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h5 class="font-bold">Spécificité du titre de séjour</h5>
+                            <p>Les Algériens reçoivent des <strong>"certificats de résidence"</strong>, dont les conditions sont fixées par l'accord.</p>
+                        </div>
+                         <div class="p-4 bg-gray-100 rounded-lg">
+                             <h5 class="font-bold">Régime étudiant</h5>
+                             <p>Le travail est autorisé à hauteur de <strong>50%</strong> de la durée annuelle (et non 60%). Une autorisation de travail reste nécessaire, sauf pour les renouvellements.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p>Il est impératif de se référer directement au texte de l'accord pour toute situation concernant un ressortissant algérien.</p>
+            </div>
+            <div class="page-number">18</div>
+        </div>
+
+        <!-- Page 19: Régimes spécifiques - Jeunes Pros -->
+        <div id="page19" class="page">
+            <h2 class="section-title">VI. Les régimes spécifiques liés à la nationalité</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">E. Les accords "jeunes professionnels"</h3>
+            <p>Ces accords bilatéraux visent à faciliter la mobilité internationale pour une première expérience professionnelle.</p>
+            <div class="page-content">
+                <p class="mb-4">La France a conclu des accords avec de nombreux pays pour permettre à leurs jeunes (généralement 18-35 ans) de venir travailler temporairement. L'avantage principal est que <strong>la situation de l'emploi n'est généralement pas opposable</strong>.</p>
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-800 text-white">
+                        <tr><th class="p-3">Pays Partenaire</th><th class="p-3">Limite d'Âge</th><th class="p-3">Durée Autorisée</th><th class="p-3">Contingent Annuel (2025)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b"><td class="p-3">Canada</td><td class="p-3">18-35 ans</td><td class="p-3">12 mois (renouvelable)</td><td class="p-3">Variable</td></tr>
+                         <tr class="border-b bg-gray-50"><td class="p-3">Argentine</td><td class="p-3">18-35 ans</td><td class="p-3">12 à 18 mois</td><td class="p-3">200</td></tr>
+                        <tr class="border-b"><td class="p-3">Sénégal</td><td class="p-3">18-35 ans</td><td class="p-3">12 à 18 mois</td><td class="p-3">100</td></tr>
+                         <tr class="border-b bg-gray-50"><td class="p-3">Tunisie</td><td class="p-3">18-35 ans</td><td class="p-3">3 à 18 mois</td><td class="p-3">1 500</td></tr>
+                    </tbody>
+                </table>
+                 <p class="text-sm mt-2 text-gray-600">Liste non exhaustive. Les conditions et quotas peuvent varier et doivent être vérifiés sur le site France Diplomatie.</p>
+            </div>
+            <div class="page-footer">
+                <p>Ces dispositifs sont des outils de coopération et de diplomatie économique.</p>
+            </div>
+            <div class="page-number">19</div>
+        </div>
+        
+        <!-- Page 20: Conjoints de Français -->
+        <div id="page20" class="page">
+            <h2 class="section-title text-[var(--accent-color-purple)] border-[var(--accent-color-purple)]">VII. Le cas particulier des conjoints de Français</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">Mariage vs. PACS¹ : deux régimes juridiques opposés</h3>
+            <p>Le législateur a instauré une distinction fondamentale entre le conjoint marié, qui bénéficie d'un régime sécurisé, et le partenaire de PACS.</p>
+            <div class="page-content grid grid-cols-2 gap-8 mt-4">
+                <div class="p-6 bg-green-50 rounded-lg border-2 border-green-400">
+                    <h4 class="text-xl font-bold text-center text-green-800"><i class="fa-solid fa-ring mr-2"></i> Mariage : un droit au séjour</h4>
+                    <ul class="list-disc list-inside mt-4 space-y-2">
+                        <li><strong>Droit de plein droit :</strong> La carte "vie privée et familiale" est accordée si les conditions sont remplies (Art. L. 423-1 CESEDA).</li>
+                        <li><strong>Autorisation de travail incluse :</strong> Le titre de séjour vaut autorisation de travail.</li>
+                        <li><strong>Conditions :</strong> Communauté de vie effective, transcription du mariage, ressources suffisantes du conjoint français.</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-orange-50 rounded-lg border-2 border-orange-400">
+                    <h4 class="text-xl font-bold text-center text-orange-800"><i class="fa-solid fa-file-signature mr-2"></i> PACS : une admission au séjour</h4>
+                    <ul class="list-disc list-inside mt-4 space-y-2">
+                        <li><strong>Droit discrétionnaire :</strong> La demande est examinée au cas par cas par le préfet (Art. L. 423-23 CESEDA).</li>
+                        <li><strong>Pratique administrative :</strong> Exige généralement la preuve d'au moins <strong>un an de vie commune</strong> en France.</li>
+                        <li><strong>Sécurité juridique :</strong> Faible, dépend de l'appréciation du dossier.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><sup>1</sup> PACS : Pacte Civil de Solidarité. La différence de traitement repose sur la portée juridique distincte du mariage et du PACS en droit français.</p>
+            </div>
+            <div class="page-number">20</div>
+        </div>
+        
+        <!-- Page 21: Recours et contentieux -->
+        <div id="page21" class="page">
+            <h2 class="section-title">VIII. Que faire en cas de refus ? Les voies de recours</h2>
+            <h3 class="text-2xl font-semibold text-gray-700 mb-6">Un refus n'est pas une fin en soi : des procédures existent pour le contester.</h3>
+            <div class="page-content grid grid-cols-2 gap-8 mt-4">
+                <div class="card card-orange">
+                    <h4 class="text-lg font-bold mb-2"><i class="fa-solid fa-scale-balanced mr-2"></i> Le recours contentieux</h4>
+                    <p>C'est la saisine du juge administratif pour demander l'annulation de la décision de refus.</p>
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-sm">
+                        <li><strong>Délai :</strong> 2 mois à compter de la notification du refus.</li>
+                        <li><strong>Tribunal compétent :</strong> Le Tribunal Administratif du lieu de résidence.</li>
+                        <li><strong>Référé-suspension :</strong> Procédure d'urgence possible si l'urgence et un doute sérieux sur la légalité sont démontrés.</li>
+                    </ul>
+                </div>
+                 <div class="card card-purple">
+                    <h4 class="text-lg font-bold mb-2"><i class="fa-solid fa-envelope-open-text mr-2"></i> Les recours administratifs</h4>
+                    <p>Ils consistent à demander à l'administration de revoir sa position.</p>
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-sm">
+                        <li><strong>Recours gracieux :</strong> Adressé directement à l'auteur de la décision (le Préfet).</li>
+                        <li><strong>Recours hiérarchique :</strong> Adressé au supérieur hiérarchique (le Ministre de l'Intérieur).</li>
+                        <li><strong>Effet :</strong> Ils prolongent le délai pour saisir le juge.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 text-center bg-blue-50 p-4 rounded-lg">
+                <h4 class="font-bold">Cas particulier des refus de visa</h4>
+                <p>Pour un refus de visa de long séjour (ex: conjoint de Français), un recours préalable auprès de la <strong>Commission de Recours contre les Refus de Visa d'entrée en France (CRRV)</strong> est obligatoire avant de pouvoir saisir le juge.</p>
+            </div>
+            <div class="page-footer">
+                <p>L'assistance d'un avocat spécialisé est fortement recommandée pour ces démarches.</p>
+            </div>
+            <div class="page-number">21</div>
+        </div>
+
+        
+        <!-- Page 28: IX. Documents provisoires - A. ATDA, Récépissés et ADP -->
+        <div id="page28" class="page">
+            <h2 class="section-title">IX. Documents provisoires : ATDA, Récépissés et ADP</h2>
+            <div class="page-content">
+                <p class="text-lg leading-relaxed mb-6">
+                    Lorsqu'un étranger dépose une demande d'asile ou de titre de séjour, l'administration lui délivre un document provisoire attestant de l'enregistrement de sa demande. Ces documents permettent le maintien sur le territoire pendant l'instruction du dossier.
+                </p>
+                
+                <h3 class="text-xl font-bold mb-4 text-[var(--accent-color-1)]">A. Trois types de documents distincts</h3>
+                
+                <div class="card card-blue mb-4">
+                    <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-file-lines mr-2"></i>L'Attestation de Demande d'Asile (ATDA)</h4>
+                    <p class="mb-3">Document spécifique à la demande de protection internationale, remis lors de l'enregistrement en GUDA (Guichet Unique pour Demandeurs d'Asile).</p>
+                    <div class="grid grid-cols-3 gap-3 text-sm">
+                        <div class="bg-white p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-700">Procédure normale</p>
+                            <p class="mt-1">10 mois, renouvelable par 6 mois</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-700">Procédure accélérée</p>
+                            <p class="mt-1">6 mois, renouvelable par 6 mois</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-700">Procédure Dublin</p>
+                            <p class="mt-1">1 mois, renouvelable par 4 mois</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card card-green mb-4">
+                    <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-receipt mr-2"></i>Le Récépissé de demande de titre de séjour</h4>
+                    <p class="mb-2">Document attestant de l'enregistrement d'une demande de première délivrance ou de renouvellement d'un titre de séjour.</p>
+                    <ul class="list-disc ml-6 space-y-1">
+                        <li>Régime défini par les articles R. 431-12 et suivants du CESEDA</li>
+                        <li>Durée minimale : 1 mois (circulaire de 2012 recommande 4 mois)</li>
+                        <li>Autorise la présence sur le territoire pendant l'instruction</li>
+                    </ul>
+                </div>
+
+                <div class="card card-teal mb-4">
+                    <h4 class="font-bold text-lg mb-2"><i class="fa-solid fa-file-signature mr-2"></i>L'Attestation de Prolongation d'instruction (ADP)</h4>
+                    <p class="mb-2">Document électronique délivré pour les demandes de titre de séjour déposées via un téléservice (démarches en ligne).</p>
+                    <ul class="list-disc ml-6 space-y-1">
+                        <li>Délivrée après l'étude du dossier, si celui-ci est complet</li>
+                        <li>Disponible dans l'espace en ligne du demandeur</li>
+                        <li>Peut être renouvelée durant toute l'instruction de la demande</li>
+                        <li>Diffère de la simple confirmation de dépôt qui ne vaut pas récépissé</li>
+                    </ul>
+                    <div class="mt-3 bg-white p-3 rounded text-sm">
+                        <p class="font-semibold text-teal-700 mb-1"><i class="fa-solid fa-exclamation-triangle mr-1"></i>À noter :</p>
+                        <p>La confirmation de dépôt initiale ne constitue pas une preuve de régularité du séjour et ne permet pas l'ouverture de droits associés à un séjour régulier. Seule l'ADP vaut document provisoire.</p>
+                    </div>
+                    <div class="mt-3 bg-teal-50 p-3 rounded text-xs">
+                        <p class="font-semibold mb-1">Renouvellement :</p>
+                        <p>Un service de saisine par voie électronique (SVE) est disponible pour demander le renouvellement de l'ADP à l'adresse : <a href="https://invite.contacts-demarches.interieur.gouv.fr/" target="_blank" class="text-blue-600 hover:underline">https://invite.contacts-demarches.interieur.gouv.fr/</a></p>
+                    </div>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><strong>Base légale :</strong> Articles L. 554-1, R. 431-12 à R. 431-15 du CESEDA. Circulaire du 5 janvier 2012 (NOR : IOCL1200311C).</p>
+            </div>
+            <div class="page-number">22</div>
+        </div>
+
+        <!-- Page 29: IX. Documents provisoires - B. Droit au travail -->
+        <div id="page29" class="page">
+            <h2 class="section-title">IX. Documents provisoires : Le Droit au Travail</h2>
+            <div class="page-content">
+                <h3 class="text-xl font-bold mb-4 text-[var(--accent-color-1)]">B. Récépissés autorisant de plein droit à travailler</h3>
+                
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="card card-green">
+                        <h4 class="font-bold mb-3"><i class="fa-solid fa-arrow-rotate-right mr-2"></i>Demandes de renouvellement</h4>
+                        <p class="text-sm mb-2"><strong>Principe de continuité (Art. R. 431-15 CESEDA) :</strong></p>
+                        <p class="text-sm">Le récépissé de renouvellement d'un titre de séjour qui autorisait déjà l'exercice d'une activité professionnelle prolonge automatiquement ce droit.</p>
+                    </div>
+                    
+                    <div class="card card-blue">
+                        <h4 class="font-bold mb-3"><i class="fa-solid fa-file-circle-plus mr-2"></i>Premières demandes</h4>
+                        <p class="text-sm mb-2"><strong>Cas de plein droit (Art. R. 431-14 CESEDA) :</strong></p>
+                        <ul class="text-sm list-disc ml-5 space-y-1">
+                            <li>Titres "salarié" / "travailleur temporaire"</li>
+                            <li>Titres "vie privée et familiale"</li>
+                            <li>Bénéficiaires d'une protection internationale</li>
+                            <li>Apatrides</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold mb-4 text-[var(--accent-color-purple)]">Situations spécifiques</h3>
+                
+                <div class="space-y-4">
+                    <div class="card card-orange">
+                        <h4 class="font-bold mb-2"><i class="fa-solid fa-clock mr-2"></i>Demandeurs d'asile</h4>
+                        <p class="text-sm mb-3">L'ATDA n'autorise pas à travailler automatiquement.</p>
+                        <div class="bg-white p-3 rounded text-sm">
+                            <p class="font-semibold text-orange-700 mb-2">Conditions d'accès au travail (Art. L. 554-1 CESEDA) :</p>
+                            <ul class="list-disc ml-5 space-y-1">
+                                <li>Délai de 6 mois après l'enregistrement de la demande</li>
+                                <li>Si l'OFPRA n'a pas statué (sans faute du demandeur)</li>
+                                <li>Demande déposée par l'employeur</li>
+                                <li>L'administration peut opposer la situation de l'emploi</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card card-purple">
+                        <h4 class="font-bold mb-2"><i class="fa-solid fa-person-shelter mr-2"></i>Jeunes majeurs anciens MNA</h4>
+                        <p class="text-sm mb-3">Anciens Mineurs Non Accompagnés confiés à l'ASE : situation spécifique encadrée par la jurisprudence.</p>
+                        <div class="bg-white p-3 rounded text-sm">
+                            <p class="mb-2"><strong>Position jurisprudentielle (TA Lyon, 25 oct. 2019 ; CE, 24 fév. 2022) :</strong></p>
+                            <p class="mb-2">Le récépissé de demande de titre de séjour fondé sur l'article L. 435-3 du CESEDA (insertion professionnelle) doit autoriser à travailler de plein droit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><strong>Jurisprudence :</strong> CE n°450285 du 24/02/2022 ; TA Lyon n°1907757 du 25/10/2019.</p>
+            </div>
+            <div class="page-number">23</div>
+        </div>
+
+        <!-- Page 24: IX. Documents provisoires - C. Pratiques et jurisprudences -->
+        <div id="page24" class="page">
+            <h2 class="section-title">IX. Documents provisoires : Cadre jurisprudentiel</h2>
+            <div class="page-content">
+                <h3 class="text-xl font-bold mb-4 text-[var(--accent-color-1)]">C. Évolution de la jurisprudence administrative</h3>
+                
+                <div class="mb-6">
+                    <h4 class="font-bold text-lg mb-3 text-gray-800">Pratiques observées sur le terrain</h4>
+                    <p class="text-sm mb-3">Les associations de défense des droits et le Défenseur des droits font état de plusieurs pratiques récurrentes :</p>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div class="border-l-4 border-gray-400 bg-gray-50 p-3">
+                            <p class="font-semibold mb-1">Mentions sur les récépissés</p>
+                            <p>Divergences entre les mentions apposées et les dispositions légales, nécessitant parfois une intervention du juge.</p>
+                        </div>
+                        <div class="border-l-4 border-gray-400 bg-gray-50 p-3">
+                            <p class="font-semibold mb-1">Durée de validité</p>
+                            <p>Variations dans la durée initiale des récépissés selon les préfectures, malgré les recommandations de la circulaire de 2012.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-blue mb-4">
+                    <h4 class="font-bold text-lg mb-3"><i class="fa-solid fa-gavel mr-2"></i>Jurisprudences structurantes</h4>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-white p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-700">Avis CE n°499904 du 6 mai 2025</p>
+                            <p class="text-sm mt-1"><strong>Décision implicite de rejet :</strong> La délivrance ou le renouvellement d'un récépissé n'interrompt pas le délai de 4 mois au terme duquel naît une décision implicite de rejet (Art. R. 432-2 CESEDA).</p>
+                        </div>
+                        
+                        <div class="bg-white p-3 rounded border border-blue-200">
+                            <p class="font-semibold text-blue-700">TA Lyon n°1907757 du 25/10/2019</p>
+                            <p class="text-sm mt-1"><strong>Récépissés de plein droit :</strong> Lorsque le CESEDA prévoit qu'un récépissé "autorise son titulaire à travailler", cette autorisation s'impose à l'administration sans pouvoir d'appréciation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4">
+                    <p class="font-bold text-blue-800 mb-2"><i class="fa-solid fa-book-open mr-2"></i>Recommandations pour les praticiens</p>
+                    <ul class="text-sm space-y-1 list-disc ml-5">
+                        <li>Conserver les preuves de toutes les démarches (captures d'écran, récépissés postaux)</li>
+                        <li>En cas de récépissé non conforme : courrier recommandé à la préfecture</li>
+                        <li>Recours contentieux contre la décision implicite de rejet après 4 mois</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p><strong>Sources :</strong> Défenseur des droits (Décision 2025-043) ; rapports associatifs (GISTI, La Cimade, InfoMIE).</p>
+            </div>
+            <div class="page-number">24</div>
+        </div>
+
+        <!-- NEW PAGE 31: Réforme Intégration -->
+        <div id="page31" class="page">
+             <h2 class="section-title text-[var(--accent-color-orange)] border-[var(--accent-color-orange)]">X. Impact de la réforme de l'intégration (2026)</h2>
+             <h3 class="text-2xl font-semibold text-gray-700 mb-4">Vers une obligation de résultat pour sécuriser le séjour</h3>
+             <p class="mb-4">Dès le 1er janvier 2026, l'accès à la carte pluriannuelle (4 ans) et à la carte de résident (10 ans) sera conditionné par la réussite à des examens, marquant la fin de la simple obligation de moyens (assiduité).</p>
+
+             <div class="page-content">
+                <!-- Timeline Reforme -->
+                <div class="card card-blue mb-6">
+                    <h4 class="font-bold text-lg mb-4 text-center">📍 Le nouveau parcours d'intégration (Ligne de vie)</h4>
+                    <div class="timeline-r">
+                        <!-- Step 1 -->
+                        <div class="timeline-step-r">
+                            <div class="timeline-marker-r"></div>
+                            <h5 class="font-bold text-lg text-gray-800">1. Arrivée et premier titre <span class="text-sm bg-blue-500 text-white px-2 py-1 rounded-full ml-2">1 an</span></h5>
+                            <p class="text-sm mt-1 text-gray-600">Carte de séjour temporaire. Signature du CIR et formations obligatoires.</p>
+                        </div>
+                        
+                        <!-- Step 2 Critical -->
+                        <div class="timeline-step-r critical-step">
+                            <div class="timeline-marker-r"></div>
+                            <h5 class="font-bold text-lg text-orange-700">2. Le "Mur" du renouvellement <span class="text-sm bg-orange-500 text-white px-2 py-1 rounded-full ml-2">Point Critique</span></h5>
+                            <p class="font-semibold text-sm mt-1">Accès à la carte Pluriannuelle (4 ans)</p>
+                            <div class="mt-2 bg-white p-3 border border-orange-200 rounded text-sm">
+                                <p class="mb-1"><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>Français A2</strong> (Oral + Écrit)</p>
+                                <p><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>Examen Civique</strong> (Score ≥ 80%, soit 32/40)</p>
+                            </div>
+                            <div class="mt-2 p-2 bg-orange-100 text-orange-800 text-xs rounded border border-orange-200">
+                                <strong>⚠️ Échec = Blocage :</strong> Maintien au statut précaire "1 an" (Max 3 renouvellements).
+                            </div>
+                        </div>
+
+                        <!-- Step 3 Final -->
+                        <div class="timeline-step-r final-step">
+                            <div class="timeline-marker-r"></div>
+                            <h5 class="font-bold text-lg text-green-700">3. Stabilisation durable <span class="text-sm bg-green-500 text-white px-2 py-1 rounded-full ml-2">10 ans</span></h5>
+                            <p class="font-semibold text-sm mt-1">Accès à la carte de Résident</p>
+                            <div class="mt-2 bg-white p-3 border border-green-200 rounded text-sm">
+                                <p class="mb-1"><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>Français B1</strong> (Oral + Écrit)</p>
+                                <p><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>Examen Civique</strong> (Seuil renforcé > 80%)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-gray-50 p-4 rounded border border-gray-300">
+                        <h4 class="font-bold text-gray-800 mb-2"><i class="fa-solid fa-graduation-cap mr-2"></i>L'Examen Civique</h4>
+                        <ul class="text-sm space-y-2 list-disc ml-4">
+                            <li>QCM de 40 questions sur support numérique.</li>
+                            <li><strong>Thèmes :</strong> Valeurs, Institutions, Histoire, Droits & Devoirs.</li>
+                            <li><strong>Fraude :</strong> Interdiction de se représenter pendant 2 ans.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded border border-red-300">
+                        <h4 class="font-bold text-red-800 mb-2"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Conséquences RH</h4>
+                        <p class="text-sm">Pour l'employeur, un salarié échouant aux examens restera en situation précaire (titres courts), augmentant le risque de rupture de droits et de perte d'autorisation de travail.</p>
+                    </div>
+                </div>
+             </div>
+             <div class="page-footer">
+                 <p>Source : Loi pour contrôler l'immigration, améliorer l'intégration (2024). Entrée en vigueur : 01/01/2026.</p>
+             </div>
+             <div class="page-number">25</div>
+        </div>
+
+        <!-- Page 25: Conclusion -->
+        <div id="page25" class="page">
+            <h2 class="section-title">Conclusion</h2>
+            <div class="page-content flex items-center justify-center text-lg">
+                <div class="w-full max-w-4xl">
+                    <p class="leading-relaxed">L'accès au travail pour un étranger en France est un ensemble de chemins balisés par le statut de séjour, l'âge, la qualification et, de manière déterminante, la nationalité.</p>
+                    <div class="my-8 p-6 bg-blue-50 border-l-4 border-blue-500">
+                        <p>D'un côté, un <strong>droit commun strict</strong>, piloté par les besoins du marché du travail, s'applique à l'immigration économique.</p>
+                        <p class="mt-4">De l'autre, une <strong>multitude de régimes dérogatoires</strong> répondent à des obligations humanitaires (protection), à des stratégies d'attractivité (talents) ou à des engagements diplomatiques (accords bilatéraux).</p>
+                    </div>
+                    <p class="font-semibold">Une analyse rigoureuse et individualisée de chaque situation est donc impérative. Comprendre le statut précis du candidat est la clé pour naviguer dans cette complexité juridique.</p>
+                </div>
+            </div>
+            <div class="page-footer">
+                <p>Une bonne compréhension de ce cadre est essentielle pour sécuriser les parcours professionnels et les projets de recrutement.</p>
+            </div>
+            <div class="page-number">26</div>
+        </div>
+
+        <!-- Page 26: Glossaire -->
+        <div id="page26" class="page">
+            <h2 class="section-title">Glossaire des acronymes</h2>
+            <div class="page-content columns-2 gap-8 text-sm">
+                <p><strong class="text-blue-700">ADP :</strong> Attestation de Prolongation d'instruction</p>
+                <p><strong class="text-blue-700">ANEF :</strong> Administration Numérique pour les Étrangers en France</p>
+                <p><strong class="text-blue-700">APS :</strong> Autorisation Provisoire de Séjour</p>
+                <p><strong class="text-blue-700">ASE :</strong> Aide Sociale à l'Enfance</p>
+                <p><strong class="text-blue-700">ATDA :</strong> Attestation de Demande d'Asile</p>
+                <p><strong class="text-blue-700">CDI :</strong> Contrat à Durée Indéterminée</p>
+                <p><strong class="text-blue-700">CE :</strong> Conseil d'État</p>
+                <p><strong class="text-blue-700">CECRL :</strong> Cadre Européen Commun de Référence pour les Langues</p>
+                <p><strong class="text-blue-700">CESEDA :</strong> Code de l'Entrée et du Séjour des Étrangers et du Droit d'Asile</p>
+                <p><strong class="text-blue-700">CIR :</strong> Contrat d'Intégration Républicaine</p>
+                <p><strong class="text-blue-700">CJA :</strong> Code de Justice Administrative</p>
+                <p><strong class="text-blue-700">CNDA :</strong> Cour Nationale du Droit d'Asile</p>
+                <p><strong class="text-blue-700">CRRV :</strong> Commission de Recours contre les Refus de Visa d'entrée en France</p>
+                <p><strong class="text-blue-700">DDETS :</strong> Direction Départementale de l'Emploi, du Travail et des Solidarités</p>
+                <p><strong class="text-blue-700">DPAE :</strong> Déclaration Préalable à l'Embauche</p>
+                <p><strong class="text-blue-700">DREETS :</strong> Direction Régionale de l'Économie, de l'Emploi, du Travail et des Solidarités</p>
+                <p><strong class="text-blue-700">EEE :</strong> Espace Économique Européen</p>
+                <p><strong class="text-blue-700">GISTI :</strong> Groupe d'Information et de Soutien des Immigré·e·s</p>
+                <p><strong class="text-blue-700">GUDA :</strong> Guichet Unique pour Demandeurs d'Asile</p>
+                <p><strong class="text-blue-700">MNA :</strong> Mineur Non Accompagné</p>
+                <p><strong class="text-blue-700">OFPRA :</strong> Office Français de Protection des Réfugiés et Apatrides</p>
+                <p><strong class="text-blue-700">PACS :</strong> Pacte Civil de Solidarité</p>
+                <p><strong class="text-blue-700">QCM :</strong> Questionnaire à Choix Multiples</p>
+                <p><strong class="text-blue-700">SIPSI :</strong> Système d'Information sur les Prestations de Service Internationales</p>
+                <p><strong class="text-blue-700">SMIC :</strong> Salaire Minimum Interprofessionnel de Croissance</p>
+                <p><strong class="text-blue-700">SVE :</strong> Service de saisine par Voie Électronique</p>
+                <p><strong class="text-blue-700">TA :</strong> Tribunal Administratif</p>
+                <p><strong class="text-blue-700">UE :</strong> Union Européenne</p>
+                <p><strong class="text-blue-700">URSSAF :</strong> Unions de Recouvrement des cotisations de Sécurité Sociale et d'Allocations Familiales</p>
+                <p><strong class="text-blue-700">VLS-TS :</strong> Visa de Long Séjour valant Titre de Séjour</p>
+            </div>
+            <div class="page-footer">
+                 <p>Ce glossaire récapitule les principaux acronymes utilisés dans cette infographie.</p>
+            </div>
+            <div class="page-number">27</div>
+        </div>
+        
+        <!-- Page 27: Quiz Hub -->
+        <div id="page27" class="page justify-center items-center">
+             <div class="text-center">
+                <h1 class="page-title leading-tight">Testez vos connaissances !</h1>
+                <p class="page-subtitle mt-4">Choisissez votre niveau de difficulté pour commencer le quiz.</p>
+                <div class="flex gap-8 justify-center mt-12">
+                    <button onclick="startQuiz('easy')" class="px-8 py-4 bg-green-500 text-white font-bold text-xl rounded-lg shadow-lg hover:bg-green-600 transition-transform transform hover:scale-105">
+                        <i class="fa-solid fa-graduation-cap mr-3"></i>Quiz Facile
+                    </button>
+                    <button onclick="startQuiz('difficult')" class="px-8 py-4 bg-red-500 text-white font-bold text-xl rounded-lg shadow-lg hover:bg-red-600 transition-transform transform hover:scale-105">
+                        <i class="fa-solid fa-brain mr-3"></i>Quiz Difficile
+                    </button>
+                </div>
+            </div>
+            <div class="page-number">28</div>
+        </div>
+
+        <!-- Page Quiz Interface (hidden) -->
+        <div id="quizInterface" class="page">
+             <div id="quizContainer" class="w-full">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="quizTitle" class="section-title">Quiz</h2>
+                    <p id="questionCounter" class="font-bold text-lg"></p>
+                </div>
+                <div class="bg-gray-100 p-6 rounded-lg mb-6">
+                    <p id="questionText" class="text-xl font-semibold text-center"></p>
+                </div>
+                <div id="optionsContainer" class="grid grid-cols-2 gap-4"></div>
+                <div id="feedbackContainer" class="mt-6"></div>
+                <div class="text-right mt-6">
+                    <button id="nextButton" onclick="nextQuestion()" class="px-6 py-3 bg-blue-500 text-white font-bold rounded-lg shadow-md hover:bg-blue-600 transition hidden">Question suivante <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+             <div class="page-number">29</div>
+        </div>
+        
+        <!-- Page Quiz Results (hidden) -->
+        <div id="resultsInterface" class="page justify-center items-center">
+             <div class="text-center">
+                <h1 class="page-title">Résultats du Quiz</h1>
+                <div id="medalContainer" class="my-8"></div>
+                <h2 id="scoreText" class="text-4xl font-bold mb-8"></h2>
+                <p id="resultMessage" class="text-xl mb-12"></p>
+                <button onclick="restartQuiz()" class="px-8 py-4 bg-gray-700 text-white font-bold text-xl rounded-lg shadow-lg hover:bg-gray-800 transition">
+                    <i class="fa-solid fa-rotate-right mr-3"></i>Recommencer
+                </button>
+            </div>
+            <div class="page-number">30</div>
+        </div>
+        
+        <!-- Page 30: Credits -->
+        <div id="page30" class="page justify-center items-center">
+             <div class="text-center p-8 border-2 border-gray-300 rounded-lg">
+                <h2 class="text-2xl font-bold text-gray-800">Crédits et Mentions</h2>
+                <div class="mt-6 text-sm text-gray-600 space-y-2">
+                    <p class="font-semibold text-base">©2025 - DDETS de la Seine-Maritime - Tous droits réservés.</p>
+                    <p><span class="font-semibold">Création :</span> Johann Isenburg avec I.A. (Gemini 2.5 et Claude Sonnet 4.5) sous sa supervision.</p>
+                    <p><span class="font-semibold">Contact :</span> <span class="font-medium text-blue-600">johann.isenburg@seine-maritime.gouv.fr</span></p>
+                    <p><span class="font-semibold">Remerciements :</span> à <em>Christine Rousselin</em> pour sa précieuse relecture.</p>
+                </div>
+            </div>
+            <div class="page-number">31</div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// Define showPage globally to ensure it's accessible by startQuiz
+window.showPage = function(targetId) {
+    console.warn("showPage not yet initialized");
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.sidebar ul li a');
+
+    // Assign the actual implementation to the global window object
+    window.showPage = function(targetId) {
+        pages.forEach(page => page.classList.remove('active-page'));
+        const targetPage = document.getElementById(targetId);
+        if (targetPage) {
+            targetPage.classList.add('active-page');
+        }
+        
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            let linkTarget = link.getAttribute('href');
+            if (linkTarget === '#' + targetId) {
+                link.classList.add('active');
+            }
+        });
+        window.scrollTo(0, 0);
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            window.showPage(targetId);
+            history.pushState(null, null, '#' + targetId);
+        });
+    });
+    
+    const initialHash = window.location.hash.substring(1);
+    if (initialHash && document.getElementById(initialHash)) {
+        window.showPage(initialHash);
+    } else {
+        window.showPage('page1');
+    }
+    
+    // Chart on Page 12
+    const studentWorkCtx = document.getElementById('studentWorkChart');
+    if (studentWorkCtx) {
+        new Chart(studentWorkCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Heures de travail autorisées (964h)', 'Reste de la durée légale'],
+                datasets: [{ data: [60, 40], backgroundColor: ['#f97316', '#e5e7eb'] }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: { display: true, text: 'Quota de travail annuel pour un étudiant', font: { size: 16 } },
+                    legend: { position: 'bottom'},
+                    datalabels: {
+                        formatter: (value, ctx) => (ctx.chart.data.labels[ctx.dataIndex].includes('autorisées') ? '60%' : '40%'),
+                        color: (context) => context.dataIndex === 0 ? '#fff' : '#4b5563',
+                        font: { weight: 'bold', size: 16 }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+});
+
+// --- QUIZ LOGIC (UPDATED V8) ---
+const quizPools = {
+    easy: [
+        { q: "Un ressortissant de l'Union Européenne a-t-il besoin d'une autorisation de travail en France ?", o: ["Oui, toujours", "Non, jamais", "Seulement pour un CDI"], a: 1, e: "Non, jamais. En vertu de la libre circulation des travailleurs, les citoyens de l'UE/EEE/Suisse sont dispensés d'autorisation de travail." },
+        { q: "Quel est le principe général pour l'emploi d'un étranger (hors UE) en France ?", o: ["L'emploi est libre", "L'employeur doit demander une autorisation de travail", "L'étranger doit juste avoir un passeport valide"], a: 1, e: "Le principe est que l'employeur doit obtenir une autorisation de travail avant d'embaucher un ressortissant de pays tiers." },
+        { q: "Un réfugié statutaire a-t-il le droit de travailler dès l'obtention de son statut ?", o: ["Oui, sans condition", "Non, il doit attendre 6 mois", "Seulement si l'emploi est en tension"], a: 0, e: "Oui. Le statut de réfugié donne droit à une carte de résident qui vaut autorisation de travail, sans délai ni condition." },
+        { q: "Quel est le quota d'heures de travail annuel pour un étudiant étranger ?", o: ["450 heures", "964 heures", "Illimité"], a: 1, e: "Un étudiant étranger peut travailler jusqu'à 964 heures par an, soit 60% de la durée légale du travail, sans autorisation de travail." },
+        { q: "Qui initie la demande d'autorisation de travail ?", o: ["Le salarié étranger", "Le consulat de France", "L'employeur"], a: 2, e: "C'est toujours l'employeur qui doit effectuer la démarche de demande d'autorisation de travail pour son futur salarié." },
+        { q: "Le conjoint étranger d'un Français marié obtient-il un droit au travail ?", o: ["Oui, automatiquement avec son titre de séjour", "Non, il doit faire une demande séparée", "Seulement après 5 ans de mariage"], a: 0, e: "Oui, la carte de séjour 'vie privée et familiale' délivrée au conjoint de Français vaut de plein droit autorisation de travail." },
+        { q: "Un demandeur d'asile peut-il travailler dès son arrivée en France ?", o: ["Oui, immédiatement", "Non, en principe", "Seulement s'il a une promesse d'embauche"], a: 1, e: "Non, un demandeur d'asile n'a pas le droit de travailler pendant les 6 premiers mois de sa demande. Une dérogation est possible ensuite sous conditions." },
+        { q: "Qu'est-ce qu'un 'métier en tension' ?", o: ["Un métier très stressant", "Un métier où il manque des candidats", "Un métier payé au SMIC"], a: 1, e: "C'est un métier pour lequel les entreprises peinent à recruter. Pour ces métiers, la situation de l'emploi n'est pas opposable à un candidat étranger." },
+        { q: "La conclusion d'un PACS avec un Français donne-t-elle automatiquement le droit de travailler ?", o: ["Oui, comme pour le mariage", "Non, ce n'est pas automatique", "Oui, après 1 an de PACS"], a: 1, e: "Non, le PACS ne donne pas un droit automatique au séjour ni au travail. C'est un élément apprécié par la préfecture dans une demande." },
+        { q: "Que signifie CESEDA ?", o: ["Comité d'Entraide Sociale des Étrangers Demandant l'Asile", "Code de l'Entrée et du Séjour des Étrangers et du Droit d'Asile", "Centre Européen de Suivi et d'Études des Demandes d'Asile"], a: 1, e: "CESEDA est l'acronyme du Code de l'Entrée et du Séjour des Étrangers et du Droit d'Asile, le texte de loi principal en la matière." },
+        { q: "La protection temporaire (ex: Ukrainiens) donne-t-elle le droit de travailler ?", o: ["Oui, immédiatement", "Non, jamais", "Après 1 an"], a: 0, e: "Oui, l'Autorisation Provisoire de Séjour (APS) délivrée au titre de la protection temporaire vaut autorisation de travail sans délai." },
+        { q: "Un Mineur Non Accompagné (MNA) peut-il travailler ?", o: ["Non, jamais avant 18 ans", "Oui, son contrat d'apprentissage vaut autorisation de travail", "Seulement avec l'accord d'un juge"], a: 1, e: "Oui, pour un MNA confié à l'ASE, un contrat d'apprentissage ou de professionnalisation validé vaut de droit autorisation de travail." },
+        { q: "Quelle est la principale sanction pour un employeur qui embauche un étranger sans autorisation ?", o: ["Un simple avertissement", "Une amende et une peine de prison", "Une obligation de formation"], a: 1, e: "L'emploi d'un étranger sans titre de travail est un délit passible de lourdes sanctions pénales (jusqu'à 5 ans de prison et 15 000€ d'amende)." },
+        { q: "Que signifie VLS-TS ?", o: ["Visa Longue Saison pour Travailleur Saisonnier", "Visa de Long Séjour valant Titre de Séjour", "Validation en Ligne du Statut de Travailleur Salarié"], a: 1, e: "VLS-TS signifie Visa de Long Séjour valant Titre de Séjour. Il permet de séjourner et souvent de travailler en France pendant un an." },
+        { q: "Un étudiant étranger qui effectue un stage conventionné utilise-t-il son quota de 964h ?", o: ["Oui, les heures sont décomptées", "Non, un stage n'est pas un emploi salarié", "Seulement si le stage est rémunéré"], a: 1, e: "Non, un stage réalisé dans le cadre du cursus et encadré par une convention n'est pas décompté du quota d'heures de travail." },
+        { q: "Qui délivre le statut de réfugié en France ?", o: ["La préfecture", "L'OFPRA ou la CNDA", "Le ministère du Travail"], a: 1, e: "Le statut de réfugié est accordé en première instance par l'OFPRA (Office Français de Protection des Réfugiés et Apatrides) ou en appel par la CNDA (Cour Nationale du Droit d'Asile)." },
+        { q: "Un 'Passeport Talent' est destiné à quel type de travailleur ?", o: ["Aux travailleurs saisonniers", "Aux travailleurs hautement qualifiés", "Aux sportifs uniquement"], a: 1, e: "Le 'Passeport Talent' est un titre de séjour pluriannuel destiné à attirer les talents internationaux : chercheurs, artistes, salariés hautement qualifiés, etc." },
+        { q: "La situation de l'emploi est-elle opposable à un réfugié ?", o: ["Oui, toujours", "Seulement dans certains secteurs", "Non, jamais"], a: 2, e: "Non, la situation de l'emploi n'est jamais opposable à un réfugié, qui a un accès inconditionnel au marché du travail." },
+        { q: "Qui prend la décision finale d'accorder ou de refuser une autorisation de travail ?", o: ["La DREETS", "L'employeur", "Le Préfet"], a: 2, e: "C'est le Préfet qui prend la décision finale d'autorisation ou de refus, après avoir recueilli l'avis de la DREETS." },
+        { q: "Quel accord régit spécifiquement le séjour et le travail des Algériens en France ?", o: ["La Convention de Genève", "Le Traité de Rome", "L'accord franco-algérien de 1968"], a: 2, e: "C'est l'accord franco-algérien de 1968 qui prime sur le droit commun (CESEDA) pour les ressortissants algériens." },
+        { q: "La carte de résident est généralement valable combien de temps ?", o: ["1 an", "5 ans", "10 ans"], a: 2, e: "La carte de résident est un titre de séjour de longue durée, généralement valable 10 ans et renouvelable." },
+        { q: "Un travailleur détaché est un salarié qui...", o: ["Change d'employeur en arrivant en France", "Reste sous contrat avec son employeur d'origine pour une mission temporaire", "Vient chercher du travail en France"], a: 1, e: "Le travailleur détaché reste salarié de son entreprise d'origine et est envoyé en France pour une mission temporaire chez un client." },
+        { q: "Un apatride a-t-il les mêmes droits au travail qu'un réfugié ?", o: ["Non, ses droits sont plus limités", "Oui, son statut lui donne un accès équivalent au travail", "Seulement s'il est né en France"], a: 1, e: "Oui, en vertu de la Convention de 1954, les apatrides bénéficient d'un régime très proche de celui des réfugiés et leur carte de résident vaut autorisation de travail." },
+        { q: "Quel est le rôle de la DREETS dans la procédure de demande d'autorisation de travail ?", o: ["Prendre la décision finale", "Émettre un avis sur le volet 'emploi'", "Accueillir le salarié étranger"], a: 1, e: "La DREETS instruit le volet économique de la demande (situation de l'emploi, etc.) et émet un avis, mais la décision finale appartient au Préfet." },
+        { q: "Un touriste avec un visa de court séjour peut-il travailler en France ?", o: ["Oui, pour des petits boulots", "Non, c'est strictement interdit", "Seulement s'il est payé en espèces"], a: 1, e: "Non, un visa de tourisme (court séjour Schengen) n'autorise en aucun cas à exercer une activité professionnelle en France." },
+    ],
+    difficult: [
+        { q: "À partir de 2026, quelle est la conséquence d'un échec à l'examen civique pour la carte pluriannuelle ?", o: ["Expulsion immédiate", "Blocage au statut précaire (1 an) limité à 3 renouvellements", "Paiement d'une amende de 500€"], a: 1, e: "En cas d'échec à l'examen civique (ou niveau de langue insuffisant), l'étranger reste bloqué au statut temporaire d'un an, renouvelable 3 fois maximum. C'est le 'Mur du renouvellement'." },
+        { q: "Quel score minimum sera requis à l'examen civique dès 2026 ?", o: ["50% (20/40)", "80% (32/40)", "100% (40/40)"], a: 1, e: "Le seuil de réussite est fixé à 80% de bonnes réponses, soit au moins 32 sur 40 au QCM." },
+        { q: "Un demandeur d'asile sous procédure 'Dublin' peut-il, après 6 mois, demander à travailler ?", o: ["Non, c'est impossible", "Oui, depuis une décision du Conseil d'État", "Seulement s'il renonce à sa demande d'asile"], a: 1, e: "Oui. Le Conseil d'État (24/02/2022) a jugé que l'exclusion des demandeurs 'Dublin' du droit de demander à travailler après 6 mois était contraire au droit de l'UE." },
+        { q: "Pour un changement de statut étudiant à salarié, quand la situation de l'emploi n'est-elle PAS opposable ?", o: ["Pour tout diplômé d'université", "Si l'étudiant a eu de bonnes notes", "Pour un diplômé de Master avec un salaire ≥ 1,5 SMIC"], a: 2, e: "La situation de l'emploi n'est pas opposable pour un étudiant diplômé d'un grade Master (ou Licence Pro) si l'emploi est en lien avec sa formation et que le salaire est au moins égal à 1,5 fois le SMIC." },
+        { q: "Un étranger pacsé avec un Français peut-il obtenir un titre de séjour de plein droit ?", o: ["Oui, après 1 an de vie commune", "Non, jamais de plein droit", "Oui, si le couple a un enfant"], a: 1, e: "Non. Contrairement au mariage, le PACS ne crée aucun droit de plein droit au séjour. La demande est soumise au pouvoir d'appréciation du préfet (Art. L. 423-23 CESEDA)." },
+        { q: "L'accord franco-algérien de 1968 est un exemple de norme qui, dans la hiérarchie, se situe...", o: ["En dessous de la loi française", "Au-dessus de la loi française", "Au même niveau que la loi française"], a: 1, e: "Selon l'article 55 de la Constitution, les traités internationaux ratifiés ont une autorité supérieure à celle des lois. L'accord de 1968 prime donc sur le CESEDA." },
+        { q: "Quelle est la durée du délai d'attente imposé à un demandeur d'asile avant de pouvoir solliciter une autorisation de travail ?", o: ["3 mois", "6 mois", "9 mois"], a: 1, e: "Le délai est de 6 mois à compter de l'enregistrement de la demande. Si l'OFPRA n'a pas statué dans ce délai sans que ce soit la faute du demandeur, il peut solliciter le droit de travailler (Art. L. 554-1 CESEDA)." },
+        { q: "Quelle procédure d'urgence peut être lancée en cas de recours contentieux contre un refus d'autorisation de travail ?", o: ["Le recours gracieux", "Le référé-suspension", "L'appel en cassation"], a: 1, e: "Le référé-suspension est une procédure d'urgence qui permet de demander au juge de suspendre la décision de refus en attendant le jugement sur le fond." },
+        { q: "En cas de refus de visa 'conjoint de Français' par un consulat, quelle est la première voie de recours obligatoire ?", o: ["Saisir le Tribunal Administratif", "Saisir le Défenseur des droits", "Saisir la Commission de Recours contre les Refus de Visa (CRRV)"], a: 2, e: "Un recours administratif préalable auprès de la CRRV à Nantes est obligatoire avant toute saisine du juge administratif. C'est une condition de recevabilité." },
+        { q: "À quel pourcentage de la durée annuelle du travail un étudiant algérien est-il limité ?", o: ["60%, comme les autres", "50%", "75%"], a: 1, e: "En vertu de l'accord franco-algérien, le régime pour les étudiants est plus restrictif, les limitant à 50% de la durée annuelle légale du travail." },
+        { q: "Quel titre de séjour peut obtenir un étudiant diplômé d'un Master pour chercher un emploi en France ?", o: ["Il doit quitter le territoire", "Une carte de séjour 'recherche d'emploi ou création d'entreprise'", "Une simple prolongation de son visa étudiant"], a: 1, e: "Il peut demander une carte de séjour 'recherche d'emploi ou création d'entreprise', valable un an, qui l'autorise à travailler sans restriction pendant sa recherche." },
+        { q: "Un ressortissant suisse est-il soumis au même régime que les citoyens de l'UE ?", o: ["Non, son régime est plus restrictif", "Oui, grâce à des accords bilatéraux", "Seulement s'il travaille dans la finance"], a: 1, e: "Oui, grâce aux accords bilatéraux entre l'UE et la Suisse, les citoyens suisses bénéficient de la libre circulation et n'ont pas besoin d'autorisation de travail." },
+        { q: "La 'protection subsidiaire' est accordée à une personne qui...", o: ["Fuit la pauvreté dans son pays", "Ne remplit pas les critères du statut de réfugié mais risque des atteintes graves", "Veut rejoindre sa famille en France"], a: 1, e: "La protection subsidiaire couvre les personnes qui ne sont pas des 'réfugiés' au sens de la Convention de Genève mais qui risquent la peine de mort, la torture ou des menaces graves liées à une violence généralisée." },
+        { q: "Quelle déclaration un employeur de l'UE doit-il faire pour un travailleur détaché en France ?", o: ["Une demande d'autorisation de travail", "Une déclaration sur le portail SIPSI", "Une inscription à l'URSSAF"], a: 1, e: "Avant le début de la mission, l'employeur doit obligatoirement soumettre une déclaration de détachement sur le portail en ligne SIPSI." },
+        { q: "L'obtention d'une carte de séjour 'vie privée et familiale' pour un partenaire de PACS est conditionnée par la pratique administrative à une durée de vie commune d'au moins...", o: ["6 mois", "1 an", "3 ans"], a: 1, e: "Bien que le CESEDA ne fixe pas de durée, la pratique administrative constante exige généralement la preuve d'au moins un an de vie commune stable et continue en France." },
+        { q: "Quel est le délai pour introduire un recours contentieux contre un refus d'autorisation de travail ?", o: ["15 jours", "1 mois", "2 mois"], a: 2, e: "Le délai de droit commun pour saisir le tribunal administratif est de deux mois à compter de la notification de la décision de refus." },
+        { q: "La transcription d'un mariage célébré à l'étranger est-elle une simple formalité déclarative pour la demande de titre de séjour ?", o: ["Oui, c'est facultatif", "Non, c'est une condition substantielle pour l'opposabilité à l'administration", "Uniquement si le mariage a eu lieu hors UE"], a: 1, e: "Non, la transcription est une condition de fond. Sans elle, le mariage n'est pas opposable à l'administration française et la demande de titre de séjour sera refusée." },
+        { q: "Quelle est la durée de validité initiale d'une ATDA en procédure normale ?", o: ["6 mois", "10 mois", "12 mois"], a: 1, e: "En procédure normale, l'Attestation de Demande d'Asile (ATDA) a une durée de validité initiale de 10 mois, renouvelable par périodes de 6 mois." },
+        { q: "L'ATDA autorise-t-elle automatiquement son titulaire à travailler ?", o: ["Oui, dès sa délivrance", "Non, jamais", "Non, sauf après 6 mois si l'OFPRA n'a pas statué"], a: 2, e: "L'ATDA n'autorise pas automatiquement à travailler. Le demandeur d'asile peut solliciter une autorisation de travail si l'OFPRA n'a pas statué dans un délai de 6 mois après l'enregistrement (Art. L. 554-1 CESEDA)." },
+        { q: "Selon la circulaire de 2012, quelle est la durée recommandée pour un récépissé de première demande ?", o: ["1 mois", "3 mois", "4 mois"], a: 2, e: "La circulaire du 5 janvier 2012 recommande une durée de validité de 4 mois pour les récépissés de première demande, afin de permettre un examen complet du dossier." },
+        { q: "Un récépissé de renouvellement d'un titre autorisant à travailler prolonge-t-il automatiquement ce droit ?", o: ["Oui, de plein droit", "Non, il faut une nouvelle demande", "Seulement pour certains titres"], a: 0, e: "Oui. L'article R. 431-15 du CESEDA dispose que le récépissé de renouvellement d'un titre de séjour qui autorisait déjà l'exercice d'une activité professionnelle prolonge automatiquement ce droit (principe de continuité)." },
+        { q: "Pour un jeune majeur ex-MNA demandant un titre au titre de l'article L. 435-3, le récépissé doit-il autoriser à travailler ?", o: ["Non, jamais", "Oui, de plein droit", "À la discrétion du préfet"], a: 1, e: "Oui, de plein droit. La jurisprudence (TA Lyon 2019, CE 2022) indique que le récépissé doit autoriser à travailler. Le refus peut être qualifié d'erreur de droit par le juge administratif." },
+        { q: "Selon l'avis du Conseil d'État du 6 mai 2025, la délivrance d'un récépissé interrompt-elle le délai de naissance d'une décision implicite de rejet ?", o: ["Oui, à chaque renouvellement", "Non, le délai de 4 mois court toujours", "Seulement pour les premières demandes"], a: 1, e: "Non. L'avis CE n°499904 du 6 mai 2025 précise que la délivrance ou le renouvellement d'un récépissé n'interrompt pas le délai de 4 mois au terme duquel naît une décision implicite de rejet." },
+        { q: "Quelle procédure d'urgence permet de contraindre une préfecture à fixer un rendez-vous ?", o: ["Référé-suspension", "Référé-mesures utiles", "Recours gracieux"], a: 1, e: "Le référé-mesures utiles (Art. L. 521-3 CJA) est la procédure appropriée pour contraindre une préfecture à prendre des mesures nécessaires, comme fixer un rendez-vous." }
+    ]
+};
+let currentQuiz = [], score = 0, currentQuestionIndex = 0, quizDifficulty = '';
+function shuffle(array) { let currentIndex = array.length, randomIndex; while (currentIndex != 0) { randomIndex = Math.floor(Math.random() * currentIndex); currentIndex--; [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]]; } return array; }
+window.startQuiz = function(difficulty) { quizDifficulty = difficulty; currentQuiz = shuffle([...quizPools[difficulty]]).slice(0, 15); score = 0; currentQuestionIndex = 0; document.getElementById('quizTitle').textContent = `Quiz ${difficulty === 'easy' ? 'Facile' : 'Difficile'}`; window.showPage('quizInterface'); displayQuestion(); }
+function displayQuestion() { const question = currentQuiz[currentQuestionIndex]; document.getElementById('questionCounter').textContent = `Question ${currentQuestionIndex + 1} / 15`; document.getElementById('questionText').textContent = question.q; const optionsContainer = document.getElementById('optionsContainer'); optionsContainer.innerHTML = ''; question.o.forEach((option, index) => { optionsContainer.innerHTML += `<button class="quiz-option" onclick="checkAnswer(${index}, this)">${option}</button>`; }); document.getElementById('feedbackContainer').innerHTML = ''; document.getElementById('nextButton').classList.add('hidden'); }
+window.checkAnswer = function(selectedIndex, button) { const question = currentQuiz[currentQuestionIndex]; const correct = selectedIndex === question.a; if (correct) { score++; button.classList.add('correct'); document.getElementById('feedbackContainer').innerHTML = `<div class="feedback bg-green-100 border-l-4 border-green-500 text-green-700 p-4"><p class="font-bold">Correct !</p><p>${question.e}</p></div>`; } else { button.classList.add('incorrect'); document.getElementById('feedbackContainer').innerHTML = `<div class="feedback bg-red-100 border-l-4 border-red-500 text-red-700 p-4"><p class="font-bold">Incorrect.</p><p>${question.e}</p></div>`; document.querySelectorAll('.quiz-option')[question.a].classList.add('correct'); } document.querySelectorAll('.quiz-option').forEach(btn => btn.disabled = true); document.getElementById('nextButton').classList.remove('hidden'); }
+window.nextQuestion = function() { currentQuestionIndex++; if (currentQuestionIndex < currentQuiz.length) { displayQuestion(); } else { showResults(); } }
+function showResults() { window.showPage('resultsInterface'); const scoreText = document.getElementById('scoreText'); const medalContainer = document.getElementById('medalContainer'); const resultMessage = document.getElementById('resultMessage'); scoreText.textContent = `Votre score : ${score} / 15`; let medalHTML = ''; let message = ''; if (score >= 14) { medalHTML = '<i class="fa-solid fa-medal text-9xl text-yellow-400"></i><h3 class="text-3xl font-bold text-yellow-500 mt-4">Médaille d\'Or</h3>'; message = "Excellent ! Vous maîtrisez parfaitement le sujet. Félicitations !"; } else if (score >= 11) { medalHTML = '<i class="fa-solid fa-medal text-9xl text-gray-400"></i><h3 class="text-3xl font-bold text-gray-500 mt-4">Médaille d\'Argent</h3>'; message = "Très bon score ! Vos connaissances sont solides, continuez comme ça."; } else if (score >= 8) { medalHTML = '<i class="fa-solid fa-medal text-9xl text-orange-400"></i><h3 class="text-3xl font-bold text-orange-500 mt-4">Médaille de Bronze</h3>'; message = "Bon résultat. Vous avez de bonnes bases, n'hésitez pas à réviser quelques points."; } else { medalHTML = '<i class="fa-solid fa-book-open text-9xl text-gray-500"></i>'; message = "Il y a encore une marge de progression. Parcourez à nouveau l'infographie pour consolider vos connaissances."; } medalContainer.innerHTML = medalHTML; resultMessage.textContent = message; }
+window.restartQuiz = function() { window.showPage('page27'); }
+</script>
+</body>
+</html>

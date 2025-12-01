@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Réforme de l'intégration 2026 : Examen civique et maîtrise de la langue</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --accent: #3498db;
+      --warning: #f39c12;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --bg-light: #f5f5f7;
+      --white: #ffffff;
+      --text: #222;
+      --footer-text: #666;
+    }
+    
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 24px;
+      padding-bottom: 0; /* Footer handles padding */
+      background: var(--bg-light);
+      color: var(--text);
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      color: var(--primary);
+      margin-top: 1.5em;
+      margin-bottom: 0.8em;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: 1.8rem; border-bottom: 3px solid var(--accent); padding-bottom: 10px; display: inline-block; }
+    h2 { font-size: 1.4rem; border-left: 4px solid var(--accent); padding-left: 12px; }
+    h3 { font-size: 1.15rem; color: #444; }
+    
+    p { margin: 0.6em 0; }
+    ul { margin: 0.6em 0 0.6em 1.4em; }
+    li { margin-bottom: 0.4em; }
+
+    /* Cards & Sections */
+    .card-warning {
+      border-left: 5px solid var(--warning);
+      padding: 16px;
+      border-radius: 4px;
+      background: #fffbf2;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .section {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* Timeline Styles */
+    .timeline {
+      position: relative;
+      padding: 20px 0;
+      margin-left: 20px;
+    }
+    
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: #e0e0e0;
+      border-radius: 2px;
+    }
+
+    .timeline-step {
+      position: relative;
+      margin-bottom: 40px;
+      padding-left: 30px;
+    }
+
+    .timeline-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -8px;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 4px solid var(--accent);
+      z-index: 2;
+    }
+    
+    .timeline-step.critical .timeline-marker {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 4px rgba(243, 156, 18, 0.2);
+    }
+
+    .timeline-step.final .timeline-marker {
+      border-color: var(--success);
+    }
+
+    .step-header {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: white;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-blue { background-color: var(--accent); }
+    .badge-orange { background-color: var(--warning); }
+    .badge-green { background-color: var(--success); }
+
+    .step-content {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+
+    .req-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    /* Tables */
+    table {
+      border-collapse: collapse;
+      margin: 1em 0;
+      width: 100%;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #e1e4e8;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background: #f1f3f5;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* INTERACTIVE FOOTNOTES (Tooltips) */
+    .footnote-ref {
+      position: relative;
+      font-size: 0.75em;
+      vertical-align: super;
+      text-decoration: none;
+      color: var(--accent);
+      margin-left: 2px;
+      cursor: help;
+      font-weight: bold;
+      padding: 0 2px;
+    }
+
+    .footnote-ref:hover {
+      background-color: rgba(52, 152, 219, 0.1);
+      border-radius: 3px;
+    }
+
+    /* Tooltip container */
+    .tooltip-content {
+      display: none;
+      position: absolute;
+      bottom: 150%; /* Position above the number */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      background: #34495e;
+      color: #fff;
+      text-align: left;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+      font-weight: normal;
+      pointer-events: none;
+    }
+
+    /* Triangle arrow */
+    .tooltip-content::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #34495e transparent transparent transparent;
+    }
+
+    /* Show tooltip on hover */
+    .footnote-ref:hover .tooltip-content {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Helper for tooltip text colors */
+    .tooltip-content strong { color: #fff; font-weight: 600; }
+    .tooltip-content a { color: #81d4fa; text-decoration: underline; }
+
+    /* DOCUMENT FOOTER AREA */
+    .document-footer-wrapper {
+      margin-top: auto; /* Push to bottom */
+      padding-top: 40px;
+    }
+
+    .separator-line {
+      border: 0;
+      height: 1px;
+      background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0));
+      margin-bottom: 30px;
+    }
+
+    .footer-container {
+      font-size: 0.85rem;
+      color: var(--footer-text);
+      display: grid;
+      gap: 30px;
+    }
+
+    /* Notes section in footer (Classic style) */
+    .footnotes-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+      column-count: 1;
+    }
+    @media (min-width: 768px) {
+      .footnotes-list { column-count: 2; column-gap: 40px; }
+    }
+
+    .footnotes-list li {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      break-inside: avoid;
+    }
+
+    .fn-number {
+      font-weight: bold;
+      margin-right: 8px;
+      min-width: 20px;
+      color: var(--accent);
+    }
+
+    .fn-legal {
+      display: block;
+      font-size: 0.9em;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* Legal Sources Block */
+    .legal-sources-block {
+      background: rgba(0,0,0,0.03);
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .legal-sources-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--primary);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    .legal-ref-compact {
+      margin-bottom: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--accent);
+    }
+
+    /* Copyright */
+    .copyright-footer {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      font-size: 0.8rem;
+      color: #999;
+    }
+    
+    .copyright-footer a { color: #777; }
+    
+    .update-date {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: -15px;
+      margin-bottom: 25px;
+      font-style: italic;
+    }
+    
+    /* Utility */
+    .print-only { display: none; }
+    @media print {
+      .print-only { display: block; }
+      body { background: white; padding: 0; }
+      .section { box-shadow: none; border: 1px solid #ddd; }
+      .tooltip-content { display: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>⚖️ Réforme de l'intégration 2026 : Examen civique et maîtrise de la langue</h1>
+  <div class="update-date">Document mis à jour le 1er décembre 2025</div>
+
+  <div class="card-warning">
+    <strong>⚠️ Avertissement :</strong>
+    <p>
+      Ce document fournit une information générale à jour et ne constitue pas un conseil juridique individualisé.
+      Pour l'analyse d'une situation particulière, il est recommandé de consulter un·e professionnel·le du droit.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>⚖️ Ce qui change fondamentalement</h2>
+
+    <p>
+      Jusqu'à présent, le renouvellement d'un titre de séjour dépendait principalement de l'assiduité aux formations suivies dans le cadre du CIR<a href="#fn1" class="footnote-ref">1</a>.
+      L'administration opère désormais un changement de paradigme majeur, en passant d'une logique d'obligation de moyens à une logique d'obligation de résultat<a href="#fn12" class="footnote-ref">12</a>.
+    </p>
+
+    <p><strong>Transition vers une obligation de résultat :</strong></p>
+    <p>
+      À partir du 1er janvier 2026<a href="#fn13" class="footnote-ref">13</a>, le salarié étranger ne pourra stabiliser sa situation (carte pluriannuelle de 4 ans) que s'il démontre :
+    </p>
+    <ul>
+      <li>Une maîtrise suffisante du français (niveau A2 oral et écrit)<a href="#fn14" class="footnote-ref">14</a>.</li>
+      <li>Une connaissance validée des valeurs de la République (réussite à l'examen civique)<a href="#fn15" class="footnote-ref">15</a>.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>📍 Le parcours d'intégration (Ligne de vie)</h2>
+    <p>Voici le cheminement type pour la sécurisation du séjour, marqué par des étapes de contrôle strictes.</p>
+
+    <div class="timeline">
+      
+      <!-- Étape 1 -->
+      <div class="timeline-step">
+        <div class="timeline-marker"></div>
+        <div class="step-header">
+          1. Arrivée et premier titre <span class="step-badge badge-blue">1 an</span>
+        </div>
+        <div class="step-content">
+          <div><strong>Carte de séjour temporaire</strong></div>
+          <div class="step-requirements">
+            <div class="req-item">📝 Signature du CIR<a href="#fn1" class="footnote-ref">1</a></div>
+            <div class="req-item">🏫 Formations obligatoires prescrites par l'OFII<a href="#fn2" class="footnote-ref">2</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 2 (Critique) -->
+      <div class="timeline-step critical">
+        <div class="timeline-marker"></div>
+        <div class="step-header">
+          2. Le "Mur" du renouvellement <span class="step-badge badge-orange">Point Critique</span>
+        </div>
+        <div class="step-content">
+          <div><strong>Accès à la carte Pluriannuelle (4 ans)</strong><a href="#fn16" class="footnote-ref">16</a></div>
+          <p style="font-size:0.9em; margin:8px 0; color:#555;">C'est l'étape la plus risquée de la réforme. Le passage n'est plus automatique.</p>
+          <div class="step-requirements">
+            <div class="req-item">🗣️ <strong>Français A2</strong> (Oral + Écrit)<a href="#fn17" class="footnote-ref">17</a></div>
+            <div class="req-item">🏛️ <strong>Examen Civique</strong> (Score ≥ 80%)<a href="#fn18" class="footnote-ref">18</a></div>
+          </div>
+          <div style="margin-top:10px; padding:8px; background:#fff3cd; border-radius:4px; font-size:0.9em; color:#856404;">
+            <strong>⚠️ En cas d'échec :</strong> Le demandeur reste bloqué au statut "1 an".<br>
+            Le renouvellement de la carte temporaire est limité à <strong>3 fois maximum</strong> selon le CESEDA<a href="#fn3" class="footnote-ref">3</a>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Étape 3 -->
+      <div class="timeline-step final">
+        <div class="timeline-marker"></div>
+        <div class="step-header">
+          3. Stabilisation durable <span class="step-badge badge-green">10 ans</span>
+        </div>
+        <div class="step-content">
+          <div><strong>Accès à la carte de Résident</strong><a href="#fn19" class="footnote-ref">19</a></div>
+          <div class="step-requirements">
+            <div class="req-item">🗣️ <strong>Français B1</strong> (Oral + Écrit)<a href="#fn20" class="footnote-ref">20</a></div>
+            <div class="req-item">🏛️ <strong>Examen Civique</strong> (Seuil renforcé > 80%)<a href="#fn18" class="footnote-ref">18</a></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🏛️ Zoom sur l'examen civique obligatoire</h2>
+
+    <p>
+      L'examen civique devient le nouveau filtre d'accès à la carte pluriannuelle et à certains titres de longue durée<a href="#fn21" class="footnote-ref">21</a>.
+    </p>
+    
+    <p>
+      <strong>Modalités :</strong>
+    </p>
+    <ul>
+      <li>Épreuve sous forme de QCM<a href="#fn4" class="footnote-ref">4</a> en français, sur support numérique, durée limitée à 45 minutes<a href="#fn22" class="footnote-ref">22</a>.</li>
+      <li>Objectif de score : au moins <strong>32 bonnes réponses sur 40</strong> (soit ≥ 80 %)<a href="#fn18" class="footnote-ref">18</a>.</li>
+    </ul>
+
+    <p><strong>Les 4 grandes thématiques<a href="#fn23" class="footnote-ref">23</a> :</strong></p>
+    <ol>
+      <li><strong>Principes et valeurs de la République</strong> : devise, symboles, laïcité.</li>
+      <li><strong>Système institutionnel et politique</strong> : démocratie, droit de vote, institutions.</li>
+      <li><strong>Droits et devoirs</strong> : droits fondamentaux, obligations sociales et fiscales.</li>
+      <li><strong>Histoire, géographie et culture</strong> : repères historiques, organisation du territoire.</li>
+    </ol>
+
+    <p><strong>Sanctions en cas de fraude :</strong> interdiction de se représenter à l'examen pendant <strong>2 ans</strong><a href="#fn24" class="footnote-ref">24</a>.</p>
+  </div>
+
+  <div class="section">
+    <h2>🗣️ Synthèse des niveaux linguistiques (2026)</h2>
+    <p>
+      Les niveaux de langue font référence au CECRL<a href="#fn5" class="footnote-ref">5</a>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type de demande</th>
+          <th>Titre visé</th>
+          <th>Niveau requis</th>
+          <th>Examen civique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1er renouvellement<a href="#fn16" class="footnote-ref">16</a></td>
+          <td>Carte pluriannuelle (4 ans)</td>
+          <td>Niveau A2<a href="#fn17" class="footnote-ref">17</a></td>
+          <td>Obligatoire (≥ 80 %)</td>
+        </tr>
+        <tr>
+          <td>Stabilisation<a href="#fn19" class="footnote-ref">19</a></td>
+          <td>Carte de résident (10 ans)</td>
+          <td>Niveau B1<a href="#fn20" class="footnote-ref">20</a></td>
+          <td>Obligatoire (&gt; 80 %)</td>
+        </tr>
+        <tr>
+          <td>Accès à la nationalité<a href="#fn25" class="footnote-ref">25</a></td>
+          <td>Naturalisation</td>
+          <td>Niveau B2<a href="#fn26" class="footnote-ref">26</a></td>
+          <td>Obligatoire (≥ 80 %)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Note :</strong> Les attestations (type TCF-IRN<a href="#fn6" class="footnote-ref">6</a> ou TEF-IRN<a href="#fn7" class="footnote-ref">7</a>) doivent dater de moins de 2 ans.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>💻 Inscriptions et conseils employeur</h2>
+    <p>
+      L'inscription à l'examen et le dépôt des attestations se font via l'ANEF<a href="#fn8" class="footnote-ref">8</a>.
+    </p>
+    <p><strong>Conseils pratiques pour les RH<a href="#fn9" class="footnote-ref">9</a> :</strong></p>
+    <ul>
+      <li>Réaliser un audit des titres de séjour expirant après le 1er janvier 2026.</li>
+      <li>Anticiper les formations linguistiques via le CPF<a href="#fn10" class="footnote-ref">10</a>.</li>
+      <li>Mettre en place un suivi des échéances pour éviter toute rupture de droit.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>📌 Conséquences pratiques</h2>
+    <h3>Pour le salarié étranger</h3>
+    <ul>
+      <li>Risque de non-renouvellement et perte de statut régulier.</li>
+      <li>Possibilité de mesures d'éloignement (OQTF<a href="#fn11" class="footnote-ref">11</a> notamment).</li>
+    </ul>
+    <h3>Pour l'employeur</h3>
+    <ul>
+      <li>Suspension du droit au travail si le titre n'est pas renouvelé.</li>
+      <li>Risque juridique lié à l'emploi d'un salarié sans titre valide.</li>
+    </ul>
+  </div>
+
+  <!-- ZONE PIED DE PAGE : NOTES & REFERENCES -->
+  <div class="document-footer-wrapper">
+    <hr class="separator-line">
+    
+    <div class="footer-container">
+      
+      <!-- Notes de bas de page réelles -->
+      <div>
+        <h3 style="font-size: 0.9rem; margin-top:0; text-transform:uppercase; color:#666;">Notes et définitions</h3>
+        <ul class="footnotes-list">
+          <!-- Les items seront générés dynamiquement en bas, mais sont aussi présents pour le SEO/Accessibilité -->
+          <li id="fn1"><span class="fn-number">1.</span> <span class="fn-content"><strong>CIR :</strong> Contrat d'Intégration Républicaine (Art. L. 413-2 CESEDA).</span></li>
+          <li id="fn2"><span class="fn-number">2.</span> <span class="fn-content"><strong>OFII :</strong> Office Français de l'Immigration et de l'Intégration.</span></li>
+          <li id="fn3"><span class="fn-number">3.</span> <span class="fn-content"><strong>3 renouvellements max :</strong> Art. L. 433-1-1 du CESEDA (loi janv. 2024).</span></li>
+          <li id="fn4"><span class="fn-number">4.</span> <span class="fn-content"><strong>QCM :</strong> 40 questions (Art. R. 413-12-1 CESEDA).</span></li>
+          <li id="fn5"><span class="fn-number">5.</span> <span class="fn-content"><strong>CECRL :</strong> Cadre Européen de Référence pour les Langues (A1 à C2).</span></li>
+          <li id="fn6"><span class="fn-number">6.</span> <span class="fn-content"><strong>TCF-IRN :</strong> Test de Connaissance du Français (France Éducation international).</span></li>
+          <li id="fn7"><span class="fn-number">7.</span> <span class="fn-content"><strong>TEF-IRN :</strong> Test d'Évaluation de Français (CCIP).</span></li>
+          <li id="fn8"><span class="fn-number">8.</span> <span class="fn-content"><strong>ANEF :</strong> Administration Numérique pour les Étrangers en France.</span></li>
+          <li id="fn9"><span class="fn-number">9.</span> <span class="fn-content"><strong>RH :</strong> Ressources Humaines.</span></li>
+          <li id="fn10"><span class="fn-number">10.</span> <span class="fn-content"><strong>CPF :</strong> Compte Personnel de Formation.</span></li>
+          <li id="fn11"><span class="fn-number">11.</span> <span class="fn-content"><strong>OQTF :</strong> Obligation de Quitter le Territoire Français (validité 3 ans).</span></li>
+          <li id="fn12"><span class="fn-number">12.</span> <span class="fn-content"><strong>Obligation de résultat :</strong> Changement majeur loi 2024-42 (art. 20).</span></li>
+          <li id="fn13"><span class="fn-number">13.</span> <span class="fn-content"><strong>1er janv 2026 :</strong> Entrée en vigueur décret 2025-647.</span></li>
+          <li id="fn14"><span class="fn-number">14.</span> <span class="fn-content"><strong>Niveau A2 :</strong> Utilisateur élémentaire (phrases isolées, tâches simples).</span></li>
+          <li id="fn15"><span class="fn-number">15.</span> <span class="fn-content"><strong>Examen civique :</strong> Art. L. 413-3 CESEDA ; arrêté 10 oct 2025.</span></li>
+          <li id="fn16"><span class="fn-number">16.</span> <span class="fn-content"><strong>Carte pluriannuelle :</strong> 4 ans max (Art. L. 433-1 CESEDA).</span></li>
+          <li id="fn17"><span class="fn-number">17.</span> <span class="fn-content"><strong>A2 requis :</strong> Condition impérative pour la pluriannuelle (Art. L. 433-4).</span></li>
+          <li id="fn18"><span class="fn-number">18.</span> <span class="fn-content"><strong>Seuil 80% :</strong> 32/40 bonnes réponses exigées (Art. D. 413-12-2).</span></li>
+          <li id="fn19"><span class="fn-number">19.</span> <span class="fn-content"><strong>Carte résident :</strong> 10 ans (Art. L. 414-1 CESEDA).</span></li>
+          <li id="fn20"><span class="fn-number">20.</span> <span class="fn-content"><strong>B1 requis :</strong> Condition pour la carte de 10 ans.</span></li>
+          <li id="fn21"><span class="fn-number">21.</span> <span class="fn-content"><strong>Filtre d'accès :</strong> L'examen conditionne pluriannuelle, résident et nationalité.</span></li>
+          <li id="fn22"><span class="fn-number">22.</span> <span class="fn-content"><strong>45 minutes :</strong> Durée réglementaire de l'épreuve.</span></li>
+          <li id="fn23"><span class="fn-number">23.</span> <span class="fn-content"><strong>4 Thèmes :</strong> Valeurs, Institutions, Droits/Devoirs, Histoire/Culture.</span></li>
+          <li id="fn24"><span class="fn-number">24.</span> <span class="fn-content"><strong>Fraude :</strong> 2 ans d'interdiction d'examen.</span></li>
+          <li id="fn25"><span class="fn-number">25.</span> <span class="fn-content"><strong>Naturalisation :</strong> Décret n° 2025-648.</span></li>
+          <li id="fn26"><span class="fn-number">26.</span> <span class="fn-content"><strong>B2 requis :</strong> Niveau avancé désormais exigé pour la nationalité.</span></li>
+        </ul>
+      </div>
+
+      <!-- Sources Juridiques intégrées au pied de page -->
+      <div class="legal-sources-block">
+        <div class="legal-sources-title">📚 Textes officiels de référence</div>
+        <div class="legal-ref-compact"><strong>Loi n° 2024-42 (26/01/2024) :</strong> Contrôle de l'immigration et amélioration de l'intégration.</div>
+        <div class="legal-ref-compact"><strong>Décret n° 2025-647 (15/07/2025) :</strong> Évolution du CIR, examen civique, niveaux de langue.</div>
+        <div class="legal-ref-compact"><strong>Décret n° 2025-648 (15/07/2025) :</strong> Naturalisation (niveau B2).</div>
+        <div class="legal-ref-compact"><strong>Arrêté du 10/10/2025 :</strong> Programme et modalités de l'examen civique.</div>
+        <div class="legal-ref-compact"><strong>CESEDA :</strong> Articles L. 413-2 (CIR), L. 433-4 (Carte pluriannuelle), L. 414-1 (Résident).</div>
+      </div>
+
+      <div class="copyright-footer">
+        <p>©2025 - DDETS de la Seine-Maritime - Tous droits réservés.</p>
+        <p style="font-style: italic; font-size: 0.9em;">Création : Johann Isenburg avec IA (Gemini 3.0 / Claude OPUS 4.5) sous supervision.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script pour les infobulles (Tooltips) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Pour chaque référence de note dans le texte
+      document.querySelectorAll('.footnote-ref').forEach(function(link) {
+        // Récupérer l'ID de la note (ex: #fn1 -> fn1)
+        var noteId = link.getAttribute('href').substring(1);
+        var noteEl = document.getElementById(noteId);
+        
+        if (noteEl) {
+          // Récupérer
